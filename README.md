@@ -7,6 +7,7 @@ This repository also contains:
 - a **one-minute demo video** that explains how the sniffer is built and replays a real capture
 - a **project website** with an **AI assistant** — a tiny neural network that runs in the browser and answers questions about the sniffer and networking basics
 - every script used to build the video, train the model, and generate the website
+- a [step-by-step guide to how it was made](docs/HOW_I_MADE_IT.md)
 
 > **Use responsibly.** Only capture traffic on networks and devices you own or are explicitly authorized to monitor. Intercepting other people's traffic without consent is illegal in many places.
 
@@ -89,6 +90,7 @@ pysniff/
 
 | Document | What it covers |
 |---|---|
+| [docs/HOW_I_MADE_IT.md](docs/HOW_I_MADE_IT.md) | **Step-by-step build process**: from the first line of the sniffer through testing, the video, the AI model, the website and GitHub |
 | [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | Raw sockets, header layouts, `struct` format strings, TCP flags, the pcap format — a walk through `sniffer.py` |
 | [docs/DEMO.md](docs/DEMO.md) | How the demo traffic was generated and a packet-by-packet reading of the capture |
 | [docs/AI_ASSISTANT.md](docs/AI_ASSISTANT.md) | The tiny neural network: features, architecture, training, quantization, limits, how to add topics |
