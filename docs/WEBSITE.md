@@ -36,13 +36,15 @@ Then open <http://localhost:8000>. A local server is needed because the page loa
 
 ## Deploying with GitHub Pages
 
-This repo includes a workflow, [`.github/workflows/pages.yml`](../.github/workflows/pages.yml), that publishes the `website/` folder.
+This repo includes a workflow, [`.github/workflows/pages.yml`](../.github/workflows/pages.yml), that publishes the `website/` folder. It is set to run **only when started by hand**, because this repository is private and GitHub Pages on a free plan requires a public repository. (Running it while Pages is unavailable fails with `HttpError: Not Found` at the "configure-pages" step.)
 
-1. On GitHub, open the repository's **Settings → Pages**.
-2. Under **Build and deployment → Source**, choose **GitHub Actions**.
-3. Push to `main` (or run the workflow from the **Actions** tab).
+To publish the site:
 
-The site will be at `https://ghostedmj.github.io/Packet-Sniffer/`. GitHub Pages sites are public even if the repository is private (on plans that allow Pages for private repos).
+1. Make the repository public (**Settings → General → Danger Zone → Change visibility**), or use a paid plan that supports Pages for private repositories. Note that a Pages site is public either way.
+2. Open **Settings → Pages** and set **Build and deployment → Source** to **GitHub Actions**.
+3. Open the **Actions** tab, choose **Deploy website to GitHub Pages**, and click **Run workflow**.
+
+The site will be at `https://ghostedmj.github.io/Packet-Sniffer/`. To redeploy automatically on every push, add the `push` trigger shown in the comments at the top of the workflow file.
 
 ## Design notes
 
