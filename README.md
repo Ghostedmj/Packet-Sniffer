@@ -21,8 +21,8 @@ This repository also contains:
 Requirements: **Linux**, **Python 3.8+**, and **root** (or the `CAP_NET_RAW` capability). No packages to install.
 
 ```bash
-git clone https://github.com/Ghostedmj/pysniff.git
-cd pysniff
+git clone https://github.com/Ghostedmj/Packet-Sniffer.git
+cd Packet-Sniffer
 
 # capture the first 20 packets on eth0
 sudo python3 sniffer.py -i eth0 -c 20

@@ -42,7 +42,7 @@ This repo includes a workflow, [`.github/workflows/pages.yml`](../.github/workfl
 2. Under **Build and deployment → Source**, choose **GitHub Actions**.
 3. Push to `main` (or run the workflow from the **Actions** tab).
 
-The site will be at `https://ghostedmj.github.io/pysniff/`. GitHub Pages sites are public even if the repository is private (on plans that allow Pages for private repos).
+The site will be at `https://ghostedmj.github.io/Packet-Sniffer/`. GitHub Pages sites are public even if the repository is private (on plans that allow Pages for private repos).
 
 ## Design notes
 
