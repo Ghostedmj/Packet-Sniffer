@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pysniff — a packet sniffer in Python</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--h:"Space Grotesk",Inter,system-ui,sans-serif;--m:"JetBrains Mono",ui-monospace,Menlo,monospace;color-scheme:light dark;--bg:light-dark(#fff,#0a0a0a);--ink:light-dark(#0a0a0a,#f2f2f2);--mute:light-dark(#5c5c5c,#a3a3a3);--line:light-dark(#e3e3e3,#262626);--mint:#b8f5d0;--mintink:light-dark(#0a0a0a,#b8f5d0);--panel:light-dark(#f5f5f5,#141414);--term:#0a0a0a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--h);font-weight:700;line-height:1.05;margin:0}
+h2{font-size:clamp(30px,4.5vw,44px)}
+code,pre{font-family:var(--m)}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px;scroll-behavior:smooth}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #22c55e;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
+nav b{font-family:var(--h);font-size:20px;margin-right:auto}
+nav .scroll{display:flex;gap:18px;white-space:nowrap}
+nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 0}
+nav a:hover{color:var(--ink)}
+</style>
+<nav><div class="wrap"><b>pysniff</b><div class="scroll"><a href="#how">How it works</a><a href="#capture">Capture</a><a href="#code">Code</a><a href="#ask">Ask</a></div></div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 60px)}
+.hero .left{background:var(--mint);color:#0a0a0a;padding:clamp(28px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+.hero h1{font-size:clamp(36px,5vw,58px)}
+.hero p{font-size:18px;margin:0;max-width:30em}
+.stats{display:flex;gap:28px;flex-wrap:wrap}
+.stats div{font-size:14px}.stats strong{display:block;font:700 34px/1 var(--h)}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.cta a{display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:999px;text-decoration:none;font-weight:600;border:2px solid #0a0a0a}
+.cta a.dark{background:#0a0a0a;color:var(--mint)}
+.hero .right{background:var(--term);display:flex;flex-direction:column;justify-content:center;padding:clamp(16px,3vw,40px);gap:12px}
+.hero video{width:100%;border-radius:10px;display:block;background:#111;aspect-ratio:16/9}
+.hero .cap{color:#a3a3a3;font-size:14px}
+@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0}}
+</style>
+<header class="hero">
+  <div class="left">
+    <h1>A packet sniffer in 150 lines of Python</h1>
+    <p>pysniff opens a raw socket, catches every Ethernet frame on an interface, and decodes it layer by layer — no libraries, just <code>socket</code> and <code>struct</code>.</p>
+    <div class="stats"><div><strong>0</strong>dependencies</div><div><strong>14</strong>packets in the demo</div><div><strong>.pcap</strong>Wireshark-ready</div></div>
+    <div class="cta"><a class="dark" href="#ask">Ask a question</a><a href="#code">Get the code</a></div>
+  </div>
+  <div class="right">
+    <video src="demo.mp4" controls playsinline preload="metadata" poster="poster.jpg" aria-label="Demo video: building and running the packet sniffer"></video>
+    <div class="cap">Demo · 1 min · how it's built, then a live capture of UDP, ICMP and a full TCP/HTTP conversation</div>
+  </div>
+</header>
+
+<style>
+.sec{padding:clamp(56px,8vw,96px) 0;border-bottom:1px solid var(--line)}
+.sec .lead{color:var(--mute);font-size:18px;max-width:40em;margin:14px 0 36px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.step{border-top:3px solid var(--ink);padding-top:16px}
+.step h3{font-size:24px;margin-bottom:8px}
+.step .n{font:700 15px var(--h);color:var(--mute)}
+.step p{margin:0 0 12px;color:var(--mute)}
+.step pre{background:var(--panel);padding:14px;border-radius:8px;font-size:13px;margin:0}
+.layers{margin-top:44px;display:grid;gap:8px}
+.layer{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 18px;border-radius:8px;background:var(--panel)}
+.layer b{font-family:var(--h);font-size:18px;width:9em}
+.layer span{color:var(--mute);font-size:15px;flex:1 1 16em}
+.layer em{font-style:normal;font:600 13px var(--m);color:var(--mute)}
+.layer.hit{background:var(--mint);color:#0a0a0a}.layer.hit span,.layer.hit em{color:#0a0a0a}
+@media(max-width:860px){.steps{grid-template-columns:1fr}}
+</style>
+<section class="sec" id="how"><div class="wrap">
+  <h2>Three steps from wire to readable packet</h2>
+  <p class="lead">Every frame is a stack of headers. The sniffer strips them off one at a time, each parser returning its fields plus the bytes left for the next one.</p>
+  <div class="steps">
+    <div class="step"><div class="n">Step 1</div><h3>Open a raw socket</h3><p><code>AF_PACKET</code> + <code>SOCK_RAW</code> makes the Linux kernel hand over whole Ethernet frames. Needs root.</p>
+<pre>sock = socket.socket(socket.AF_PACKET,
+    socket.SOCK_RAW, socket.ntohs(0x0003))
+frame, addr = sock.recvfrom(65535)</pre></div>
+    <div class="step"><div class="n">Step 2</div><h3>Unpack the headers</h3><p><code>struct.unpack</code> reads fixed-size fields in network byte order (<code>!</code> = big-endian).</p>
+<pre>struct.unpack("!BBHHHBBH4s4s", data[:20])
+# version, ttl, proto, src, dst…</pre></div>
+    <div class="step"><div class="n">Step 3</div><h3>Filter, print, save</h3><p>Filter by protocol, port or host; print one line per packet; append raw frames to a <code>.pcap</code>.</p>
+<pre>--proto tcp --port 80 --host 10.0.0.5
+-p            # payload preview
+-w out.pcap   # open in Wireshark</pre></div>
+  </div>
+  <div class="layers" id="layers"></div>
+</div></section>
+
+<style>
+.termbox{background:var(--term);color:#e5e5e5;border-radius:12px;padding:18px 20px;font:13px/1.65 var(--m)}
+.termbox .pr{color:var(--mint)}.termbox .dim{color:#8a8a8a}.termbox .pl{color:#86efac}
+.termbox .TCP{color:#7cc4ff;font-weight:600}.termbox .UDP{color:#d8b4fe;font-weight:600}.termbox .ICMP{color:#fdba74;font-weight:600}.termbox .fl{color:#fde68a}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-top:28px}
+.reads div{border-left:3px solid var(--mintink);padding-left:14px;color:var(--mute);font-size:15px}
+.reads b{display:block;color:var(--ink);font-family:var(--h);font-size:18px}
+</style>
+<section class="sec" id="capture"><div class="wrap">
+  <h2>The real capture from the demo</h2>
+  <p class="lead">A test script sent a UDP message and made one HTTP request on loopback. The sniffer caught all 14 packets of it.</p>
+  <pre class="termbox scroll" id="term"><span class="pr">$</span> sudo python3 sniffer.py -i lo -c 14 -p -w demo.pcap
+</pre>
+  <div class="reads">
+    <div><b>Packet 1 · UDP</b>A datagram with "hello from udp". No handshake needed.</div>
+    <div><b>Packet 2 · ICMP</b>Nothing listened on port 5353, so the kernel replied "port unreachable".</div>
+    <div><b>Packets 3–5 · handshake</b>SYN → SYN,ACK → ACK opens the TCP connection.</div>
+    <div><b>Packets 6–11 · HTTP</b>The request and response, readable because plain HTTP isn't encrypted.</div>
+    <div><b>Packets 12–14 · close</b>Each side sends FIN,ACK and the other acknowledges.</div>
+  </div>
+</div></section>
+
+<style>
+.codehead{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.copy{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600}
+.src{background:var(--panel);border-radius:12px;padding:20px;font-size:13px;line-height:1.55;max-height:560px;overflow:auto;margin:0}
+.src .c{color:var(--mute)}
+.use{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:20px}
+.use code{display:block;background:var(--panel);padding:12px 14px;border-radius:8px;font-size:13px}
+.use span{display:block;color:var(--mute);font-size:14px;margin-top:4px}
+</style>
+<section class="sec" id="code"><div class="wrap">
+  <div class="codehead"><div><h2>sniffer.py</h2><p class="lead" style="margin-bottom:0">Linux, Python 3, run as root. Only capture traffic on networks you own or are allowed to monitor.</p></div><button class="copy" id="copy">Copy code</button></div>
+  <pre class="src" id="src">#!/usr/bin/env python3
+&quot;&quot;&quot;
+pysniff — a small packet sniffer written with nothing but the Python standard library.
+
+How it works
+  1. Open a raw AF_PACKET socket (Linux). The kernel hands us every Ethernet
+     frame that crosses the chosen interface, headers included.
+  2. Peel the layers off each frame with struct.unpack:
+        Ethernet (14 bytes) -&gt; IPv4 (20+ bytes) -&gt; TCP / UDP / ICMP
+  3. Apply optional filters (protocol, port, host), print a one-line summary,
+     and optionally save every frame to a .pcap file Wireshark can open.
+
+Run it as root (raw sockets need CAP_NET_RAW):
+    sudo python3 sniffer.py -i lo -c 20
+    sudo python3 sniffer.py --proto tcp --port 80 -w capture.pcap
+
+Only capture traffic on networks you own or are allowed to monitor.
+&quot;&quot;&quot;
+import argparse
+import socket
+import struct
+import sys
+import time
+
+ETH_P_ALL = 0x0003          # &quot;give me every protocol&quot;
+ETH_HDR = struct.Struct(&quot;!6s6sH&quot;)
+IP_PROTOS = {1: &quot;ICMP&quot;, 6: &quot;TCP&quot;, 17: &quot;UDP&quot;}
+TCP_FLAGS = [(0x01, &quot;FIN&quot;), (0x02, &quot;SYN&quot;), (0x04, &quot;RST&quot;), (0x08, &quot;PSH&quot;),
+             (0x10, &quot;ACK&quot;), (0x20, &quot;URG&quot;)]
+
+
+# ---------------------------------------------------------------- parsers
+def mac(b: bytes) -&gt; str:
+    return &quot;:&quot;.join(f&quot;{x:02x}&quot; for x in b)
+
+
+def parse_ethernet(frame: bytes):
+    dst, src, ethertype = ETH_HDR.unpack(frame[:14])
+    return {&quot;src&quot;: mac(src), &quot;dst&quot;: mac(dst), &quot;type&quot;: ethertype}, frame[14:]
+
+
+def parse_ipv4(data: bytes):
+    ver_ihl, tos, total_len, ident, flags_frag, ttl, proto, csum, src, dst = \
+        struct.unpack(&quot;!BBHHHBBH4s4s&quot;, data[:20])
+    ihl = (ver_ihl &amp; 0x0F) * 4                      # header length in bytes
+    return {
+        &quot;version&quot;: ver_ihl &gt;&gt; 4, &quot;ihl&quot;: ihl, &quot;len&quot;: total_len, &quot;ttl&quot;: ttl,
+        &quot;proto&quot;: proto, &quot;src&quot;: socket.inet_ntoa(src), &quot;dst&quot;: socket.inet_ntoa(dst),
+    }, data[ihl:total_len]
+
+
+def parse_tcp(data: bytes):
+    sport, dport, seq, ack, off_flags, window = struct.unpack(&quot;!HHIIHH&quot;, data[:16])
+    offset = (off_flags &gt;&gt; 12) * 4
+    flags = [name for bit, name in TCP_FLAGS if off_flags &amp; bit]
+    return {&quot;sport&quot;: sport, &quot;dport&quot;: dport, &quot;seq&quot;: seq, &quot;ack&quot;: ack,
+            &quot;flags&quot;: flags, &quot;window&quot;: window}, data[offset:]
+
+
+def parse_udp(data: bytes):
+    sport, dport, length, _ = struct.unpack(&quot;!HHHH&quot;, data[:8])
+    return {&quot;sport&quot;: sport, &quot;dport&quot;: dport, &quot;len&quot;: length}, data[8:]
+
+
+def parse_icmp(data: bytes):
+    icmp_type, code, _ = struct.unpack(&quot;!BBH&quot;, data[:4])
+    names = {0: &quot;echo-reply&quot;, 8: &quot;echo-request&quot;, 3: &quot;unreachable&quot;, 11: &quot;time-exceeded&quot;}
+    return {&quot;type&quot;: icmp_type, &quot;code&quot;: code, &quot;name&quot;: names.get(icmp_type, str(icmp_type))}, data[4:]
+
+
+def preview(payload: bytes, n: int = 32) -&gt; str:
+    &quot;&quot;&quot;Printable preview of the first bytes of a payload.&quot;&quot;&quot;
+    return &quot;&quot;.join(chr(b) if 32 &lt;= b &lt; 127 else &quot;.&quot; for b in payload[:n])
+
+
+# ---------------------------------------------------------------- pcap writer
+class PcapWriter:
+    &quot;&quot;&quot;Writes the classic libpcap format (readable by Wireshark / tcpdump -r).&quot;&quot;&quot;
+
+    def __init__(self, path: str):
+        self.f = open(path, &quot;wb&quot;)
+        # magic, v2.4, tz, sigfigs, snaplen, linktype 1 = Ethernet
+        self.f.write(struct.pack(&quot;&lt;IHHiIII&quot;, 0xA1B2C3D4, 2, 4, 0, 0, 65535, 1))
+
+    def write(self, frame: bytes, ts: float):
+        sec, usec = int(ts), int((ts % 1) * 1_000_000)
+        self.f.write(struct.pack(&quot;&lt;IIII&quot;, sec, usec, len(frame), len(frame)))
+        self.f.write(frame)
+
+    def close(self):
+        self.f.close()
+
+
+# ---------------------------------------------------------------- main loop
+def summarize(frame: bytes, args):
+    &quot;&quot;&quot;Return a summary line for the frame, or None if a filter rejects it.&quot;&quot;&quot;
+    eth, rest = parse_ethernet(frame)
+    if eth[&quot;type&quot;] != 0x0800:                 # only IPv4 in this sniffer
+        return None if (args.proto or args.port or args.host) else \
+            f&quot;ETH  {eth[&#x27;src&#x27;]} -&gt; {eth[&#x27;dst&#x27;]} type=0x{eth[&#x27;type&#x27;]:04x}&quot;
+
+    ip, rest = parse_ipv4(rest)
+    proto = IP_PROTOS.get(ip[&quot;proto&quot;], str(ip[&quot;proto&quot;]))
+    if args.proto and proto.lower() != args.proto:
+        return None
+    if args.host and args.host not in (ip[&quot;src&quot;], ip[&quot;dst&quot;]):
+        return None
+
+    if proto == &quot;TCP&quot;:
+        seg, payload = parse_tcp(rest)
+        if args.port and args.port not in (seg[&quot;sport&quot;], seg[&quot;dport&quot;]):
+            return None
+        detail = (f&quot;{ip[&#x27;src&#x27;]}:{seg[&#x27;sport&#x27;]} -&gt; {ip[&#x27;dst&#x27;]}:{seg[&#x27;dport&#x27;]} &quot;
+                  f&quot;[{&#x27;,&#x27;.join(seg[&#x27;flags&#x27;])}] seq={seg[&#x27;seq&#x27;]} win={seg[&#x27;window&#x27;]} len={len(payload)}&quot;)
+    elif proto == &quot;UDP&quot;:
+        seg, payload = parse_udp(rest)
+        if args.port and args.port not in (seg[&quot;sport&quot;], seg[&quot;dport&quot;]):
+            return None
+        detail = f&quot;{ip[&#x27;src&#x27;]}:{seg[&#x27;sport&#x27;]} -&gt; {ip[&#x27;dst&#x27;]}:{seg[&#x27;dport&#x27;]} len={len(payload)}&quot;
+    elif proto == &quot;ICMP&quot;:
+        if args.port:
+            return None
+        seg, payload = parse_icmp(rest)
+        detail = f&quot;{ip[&#x27;src&#x27;]} -&gt; {ip[&#x27;dst&#x27;]} {seg[&#x27;name&#x27;]} ttl={ip[&#x27;ttl&#x27;]}&quot;
+    else:
+        payload = rest
+        detail = f&quot;{ip[&#x27;src&#x27;]} -&gt; {ip[&#x27;dst&#x27;]} proto={proto}&quot;
+
+    line = f&quot;{proto:&lt;4} {detail}&quot;
+    if args.payload and payload:
+        line += f&#x27;\n      payload: &quot;{preview(payload)}&quot;&#x27;
+    return line
+
+
+def main():
+    ap = argparse.ArgumentParser(description=&quot;Tiny raw-socket packet sniffer&quot;)
+    ap.add_argument(&quot;-i&quot;, &quot;--iface&quot;, help=&quot;interface to bind (default: all)&quot;)
+    ap.add_argument(&quot;-c&quot;, &quot;--count&quot;, type=int, default=0, help=&quot;stop after N packets&quot;)
+    ap.add_argument(&quot;--proto&quot;, choices=[&quot;tcp&quot;, &quot;udp&quot;, &quot;icmp&quot;], help=&quot;protocol filter&quot;)
+    ap.add_argument(&quot;--port&quot;, type=int, help=&quot;port filter (tcp/udp)&quot;)
+    ap.add_argument(&quot;--host&quot;, help=&quot;only packets to/from this IPv4 address&quot;)
+    ap.add_argument(&quot;-p&quot;, &quot;--payload&quot;, action=&quot;store_true&quot;, help=&quot;show payload preview&quot;)
+    ap.add_argument(&quot;-w&quot;, &quot;--write&quot;, help=&quot;save matching frames to a .pcap file&quot;)
+    args = ap.parse_args()
+
+    try:
+        sock = socket.socket(socket.AF_PACKET, socket.SOCK_RAW, socket.ntohs(ETH_P_ALL))
+    except PermissionError:
+        sys.exit(&quot;Raw sockets need root: run with sudo.&quot;)
+    except AttributeError:
+        sys.exit(&quot;AF_PACKET is Linux-only.&quot;)
+    if args.iface:
+        sock.bind((args.iface, 0))
+
+    pcap = PcapWriter(args.write) if args.write else None
+    seen, start = 0, time.time()
+    print(f&quot;[*] sniffing on {args.iface or &#x27;all interfaces&#x27;} — Ctrl+C to stop&quot;)
+    try:
+        while not args.count or seen &lt; args.count:
+            frame, addr = sock.recvfrom(65535)
+            if addr[2] == socket.PACKET_OUTGOING and args.iface == &quot;lo&quot;:
+                continue                      # loopback shows each packet twice
+            line = summarize(frame, args)
+            if line is None:
+                continue
+            seen += 1
+            print(f&quot;{seen:&gt;4} {time.time() - start:7.3f}s  {line}&quot;, flush=True)
+            if pcap:
+                pcap.write(frame, time.time())
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if pcap:
+            pcap.close()
+        print(f&quot;[*] {seen} packets captured&quot; + (f&quot;, saved to {args.write}&quot; if pcap else &quot;&quot;))
+
+
+if __name__ == &quot;__main__&quot;:
+    main()
+</pre>
+  <div class="use">
+    <div><code>sudo python3 sniffer.py -i eth0 -c 20</code><span>First 20 packets on eth0</span></div>
+    <div><code>sudo python3 sniffer.py --proto tcp --port 443</code><span>Only HTTPS connections</span></div>
+    <div><code>sudo python3 sniffer.py -p -w out.pcap</code><span>Preview payloads and save for Wireshark</span></div>
+  </div>
+</div></section>
+
+<style>
+.ask{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,4vw,48px)}
+.ask .about{color:var(--mute)}
+.net{display:flex;align-items:center;gap:8px;margin:22px 0;font:600 13px var(--m);color:var(--ink);flex-wrap:wrap}
+.net span{padding:8px 10px;border:1.5px solid var(--ink);border-radius:6px}.net span.m{background:var(--mint);color:#0a0a0a;border-color:var(--mint)}
+.chat{border:2px solid var(--ink);border-radius:14px;display:flex;flex-direction:column;height:560px;overflow:hidden}
+.log{flex:1;overflow-y:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:85%;padding:11px 15px;border-radius:14px;font-size:15px;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--ink);color:var(--bg);border-bottom-right-radius:4px}
+.msg.b{align-self:flex-start;background:var(--panel);border-bottom-left-radius:4px}
+.msg .meta{display:block;margin-top:6px;font:12px var(--m);color:var(--mute)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}
+.chips button{min-height:36px;padding:0 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px}
+.chips button:hover{border-color:var(--ink)}
+.chat form{display:flex;border-top:2px solid var(--ink)}
+.chat input{flex:1;font:16px Inter,sans-serif;padding:14px 16px;border:0;background:var(--bg);color:var(--ink);min-height:52px}
+.chat form button{border:0;background:var(--mint);color:#0a0a0a;font-weight:700;padding:0 22px}
+@media(max-width:860px){.ask{grid-template-columns:1fr}.chat{height:500px}}
+</style>
+<section class="sec" id="ask"><div class="wrap ask">
+  <div class="about">
+    <h2 style="color:var(--ink)">Any questions?</h2>
+    <p class="lead" style="margin-bottom:0">Ask the project's built-in assistant. It's a tiny neural network that runs entirely in your browser — nothing you type leaves this page.</p>
+    <div class="net"><span>your words</span>→<span>2,048 n-gram features</span>→<span>48 neurons</span>→<span class="m">34 topics</span></div>
+    <p>It was trained on questions about this sniffer and basic networking (TCP, UDP, ICMP, pcap files, permissions). It picks the closest topic and shows its confidence, so off-topic questions get an honest "I don't know".</p>
+  </div>
+  <div class="chat">
+    <div class="log" id="log" aria-live="polite"><div class="msg b">Hi! Ask me how pysniff works, how to run it, what the demo captured, or about TCP/UDP basics.</div></div>
+    <div class="chips" id="chips"></div>
+    <form id="f"><input id="q" autocomplete="off" placeholder="Type a question…" aria-label="Your question"><button>Ask</button></form>
+  </div>
+</div></section>
+
+<style>
+footer{padding:36px 0;color:var(--mute);font-size:14px}
+</style>
+<footer><div class="wrap">pysniff · a teaching project. Capture only traffic on networks and devices you own or are authorized to monitor.</div></footer>
+
+<script>
+{
+const RUN = ["[*] sniffing on lo \u2014 Ctrl+C to stop", "   1   1.314s  UDP  127.0.0.1:34792 -> 127.0.0.1:5353 len=14", "      payload: \"hello from udp\"", "   2   1.314s  ICMP 127.0.0.1 -> 127.0.0.1 unreachable ttl=64", "      payload: \"....E..*.p@.@.YP...............)\"", "   3   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [SYN] seq=2835667435 win=65495 len=0", "   4   1.525s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [SYN,ACK] seq=1819985814 win=65483 len=0", "   5   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667436 win=64 len=0", "   6   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [PSH,ACK] seq=2835667436 win=64 len=128", "      payload: \"GET /sniffer.py HTTP/1.1..Accept\"", "   7   1.525s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [ACK] seq=1819985815 win=64 len=0", "   8   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [PSH,ACK] seq=1819985815 win=64 len=192", "      payload: \"HTTP/1.0 200 OK..Server: SimpleH\"", "   9   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667564 win=64 len=0", "  10   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [PSH,ACK] seq=1819986007 win=64 len=7105", "      payload: \"#!/usr/bin/env python3.\"\"\".pysni\"", "  11   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667564 win=108 len=0", "  12   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [FIN,ACK] seq=1819993112 win=64 len=0", "  13   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [FIN,ACK] seq=2835667564 win=108 len=0", "  14   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [ACK] seq=1819993113 win=64 len=0", "[*] 14 packets captured, saved to demo.pcap"];
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// capture terminal
+const term = document.getElementById('term');
+term.insertAdjacentHTML('beforeend', RUN.map(l => {
+  const m = l.match(/^(\s*\d+\s+[\d.]+s\s+)(TCP|UDP|ICMP)(.*)$/);
+  if (m) return `<span class="dim">${esc(m[1])}</span><span class="${m[2]}">${m[2]}</span>${esc(m[3]).replace(/\[[A-Z,]+\]/, x => `<span class="fl">${x}</span>`)}`;
+  if (l.includes('payload:')) return `<span class="pl">${esc(l)}</span>`;
+  return `<span class="dim">${esc(l)}</span>`;
+}).join('\n'));
+
+// layer bars
+const L = [['Ethernet','14 bytes','dst MAC · src MAC · EtherType 0x0800 = IPv4'],['IPv4','20+ bytes','version · TTL · protocol · source IP · destination IP'],['TCP / UDP / ICMP','8–20+ bytes','ports · sequence numbers · flags (SYN, ACK, FIN…)'],['Payload','the rest','"GET /sniffer.py HTTP/1.1" — what the apps actually said']];
+document.getElementById('layers').innerHTML = L.map((x, i) => `<div class="layer${i==3?' hit':''}" style="margin-left:${i*4}%"><b>${x[0]}</b><span>${x[2]}</span><em>${x[1]}</em></div>`).join('');
+
+// copy
+const cb = document.getElementById('copy');
+cb.addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText(document.getElementById('src').textContent); cb.textContent = 'Copied'; }
+  catch { const r = document.createRange(); r.selectNodeContents(document.getElementById('src')); getSelection().removeAllRanges(); getSelection().addRange(r); cb.textContent = 'Selected — press Ctrl+C'; }
+  setTimeout(() => cb.textContent = 'Copy code', 2200);
+});
+
+// ---- tiny neural network ----
+let M = null;
+const log = document.getElementById('log');
+const say = (t, who, meta) => { const d = document.createElement('div'); d.className = 'msg ' + who; d.textContent = t; if (meta) { const s = document.createElement('span'); s.className = 'meta'; s.textContent = meta; d.appendChild(s); } log.appendChild(d); log.scrollTop = log.scrollHeight; };
+const fnv = s => { let h = 0x811C9DC5; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return h; };
+const stem = w => { for (const s of ['ing','ed','es','s']) if (w.length > 4 && w.endsWith(s)) return w.slice(0, -s.length); return w; };
+const feats = t => {
+  const w = t.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean).map(stem);
+  const toks = [...w.map(x => 'w:' + x), ...w.slice(1).map((x, i) => 'b:' + w[i] + '_' + x)];
+  const v = new Float32Array(M.D);
+  for (const x of w) { const p = '<' + x + '>'; for (let i = 0; i < p.length - 2; i++) v[fnv('c:' + p.slice(i, i + 3)) % M.D] += 0.3; }
+  for (const x of toks) v[fnv(x) % M.D] += 1;
+  const n = Math.hypot(...v); if (n) for (let i = 0; i < v.length; i++) v[i] /= n;
+  return v;
+};
+const deq = q => { const b = atob(q.d), a = new Float32Array(b.length); for (let i = 0; i < b.length; i++) a[i] = ((b.charCodeAt(i) << 24) >> 24) * q.s; return a; };
+const predict = t => {
+  const x = feats(t), H = M.b1.length, C = M.b2.length, h = new Float32Array(H), z = new Float32Array(C);
+  for (let j = 0; j < H; j++) { let s = M.b1[j]; for (let i = 0; i < M.D; i++) if (x[i]) s += x[i] * M.W1[i * H + j]; h[j] = Math.max(0, s); }
+  for (let k = 0; k < C; k++) { let s = M.b2[k]; for (let j = 0; j < H; j++) s += h[j] * M.W2[j * C + k]; z[k] = s; }
+  const mx = Math.max(...z), e = z.map(v => Math.exp(v - mx)), S = e.reduce((a, b) => a + b);
+  return [...e].map((v, k) => [k, v / S]).sort((a, b) => b[1] - a[1]);
+};
+const ask = t => {
+  t = t.trim(); if (!t) return;
+  say(t, 'u');
+  if (!M) { say('The model is still loading — try again in a second.', 'b'); return; }
+  const r = predict(t), [k, p] = r[0], lab = M.labels[k];
+  if (p < 0.55 || lab === 'other' && p < 0.9) {
+    const alt = r.filter(([i]) => M.labels[i] !== 'other').slice(0, 2).map(([i]) => M.suggest[M.labels[i]]);
+    say(`I'm not sure I understood (best guess ${Math.round(p * 100)}%). Did you mean one of these?\n• ${alt.join('\n• ')}`, 'b', 'low confidence');
+    showChips(alt);
+  } else say(M.answers[k], 'b', `topic: ${lab} · ${Math.round(p * 100)}% confident`);
+};
+const chips = document.getElementById('chips');
+const showChips = qs => { chips.innerHTML = qs.map(q => `<button type="button">${esc(q)}</button>`).join(''); };
+chips.addEventListener('click', e => { if (e.target.tagName === 'BUTTON') ask(e.target.textContent); });
+showChips(['How does it work?', 'Why does it need root?', 'What did the demo capture?', 'Can it read HTTPS?']);
+document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); const q = document.getElementById('q'); ask(q.value); q.value = ''; });
+
+fetch('model.json').then(r => r.json()).then(m => { m.W1 = deq(m.W1); m.W2 = deq(m.W2); M = m; }).catch(() => say('Sorry — the model file could not load.', 'b'));
+self.__ask = ask;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+video/build/
+*.tmp.mp4
+.venv/
+.DS_Store

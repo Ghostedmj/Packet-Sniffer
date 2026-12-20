@@ -1,0 +1,21 @@
+[*] sniffing on lo — Ctrl+C to stop
+   1   1.314s  UDP  127.0.0.1:34792 -> 127.0.0.1:5353 len=14
+      payload: "hello from udp"
+   2   1.314s  ICMP 127.0.0.1 -> 127.0.0.1 unreachable ttl=64
+      payload: "....E..*.p@.@.YP...............)"
+   3   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [SYN] seq=2835667435 win=65495 len=0
+   4   1.525s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [SYN,ACK] seq=1819985814 win=65483 len=0
+   5   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667436 win=64 len=0
+   6   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [PSH,ACK] seq=2835667436 win=64 len=128
+      payload: "GET /sniffer.py HTTP/1.1..Accept"
+   7   1.525s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [ACK] seq=1819985815 win=64 len=0
+   8   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [PSH,ACK] seq=1819985815 win=64 len=192
+      payload: "HTTP/1.0 200 OK..Server: SimpleH"
+   9   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667564 win=64 len=0
+  10   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [PSH,ACK] seq=1819986007 win=64 len=7105
+      payload: "#!/usr/bin/env python3.""".pysni"
+  11   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667564 win=108 len=0
+  12   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [FIN,ACK] seq=1819993112 win=64 len=0
+  13   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [FIN,ACK] seq=2835667564 win=108 len=0
+  14   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [ACK] seq=1819993113 win=64 len=0
+[*] 14 packets captured, saved to demo.pcap
