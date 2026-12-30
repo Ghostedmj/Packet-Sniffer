@@ -1,10 +1,73 @@
-# The demo video
+# The videos
+
+There are two videos:
+
+| File | Length | What it is |
+|---|---|---|
+| [`demo/pysniff-project-video.mp4`](../demo/pysniff-project-video.mp4) | 2:13 | **Project video**: the whole project, including the live website and AI assistant filmed in use, with captions and an original soundtrack. Shown on the website. |
+| [`demo/pysniff-demo.mp4`](../demo/pysniff-demo.mp4) | 1:01 | **Build demo**: how the sniffer is built and a replay of the real capture. Silent. |
+
+## Project video
+
+![Project video title](img/project-video.jpg)
+
+### Scenes
+
+| Time | Scene |
+|---|---|
+| 0:00 | Title |
+| 0:05 | What's in the project: the sniffer, the live demo, the AI assistant, GitHub |
+| 0:13 | **Part 1 — The sniffer**: header layers, opening the raw socket, unpacking headers with `struct`, the real loopback capture |
+| 0:52 | **Part 2 — The live demo**: the website filmed in use, with captions: the real capture replaying, a web page load, the packet inspector, field-to-byte highlighting, filters, HTTPS, and the AI assistant |
+| 1:55 | **Part 3 — On GitHub**: repo layout, docs, automatic deploys |
+| 2:06 | Outro with the live demo URL |
+
+### How it's made
+
+All three scripts are in [`video/project/`](../video/project/).
+
+1. **[`record_site.py`](../video/project/record_site.py) films the website.** Playwright drives headless Chrome through a scripted tour (scroll, click, hover, type) while its screen recorder captures 1280×720 video. A drawn cursor follows the mouse so viewers can see the clicks, and the script logs when each step happens so captions can be timed to it.
+2. **[`music.py`](../video/project/music.py) composes the soundtrack** (see below).
+3. **[`make_project_video.py`](../video/project/make_project_video.py) assembles everything.** It draws the title, overview, chapter, GitHub and outro slides with Pillow; reuses the sniffer scenes from the build demo; overlays timed captions on the website recording; joins every scene with the concat demuxer (no re-encoding); then renders music to the exact length and muxes it in, normalised to −16 LUFS.
+
+### The soundtrack
+
+The music is an **original composition generated entirely by code** in [`music.py`](../video/project/music.py). It uses no samples, loops or third-party recordings: every sound is synthesized from basic waveforms with NumPy.
+
+- 100 BPM, A minor, chord loop Am – F – C – G – Am – F – G – Em
+- **Pad**: detuned sawtooth waves through a low-pass filter
+- **Arpeggio**: plucked triangle waves on 8th notes, panned left and right
+- **Bass**: sine plus a soft sawtooth, pulsing on 8th notes
+- **Lead**: a simple sine melody with vibrato in the middle sections
+- **Drums**: a pitch-swept sine kick, filtered-noise snare and hi-hats
+- **Mix**: stereo delay, a 42 Hz high-pass to keep the low end clean, soft clipping, fade in and out
+
+It builds in layers: pad only under the title, arpeggio then bass then drums as Part 1 starts, a short drum break, the lead melody under the live demo, then drums drop out for the outro. The track on its own is [`demo/soundtrack.mp3`](../demo/soundtrack.mp3).
+
+### Rebuilding it
+
+```bash
+pip install numpy scipy pillow playwright && playwright install chromium
+# fonts: put Space Grotesk (500, 700) and JetBrains Mono (400, 600) .ttf files in video/project/fonts/
+# and the matching .woff2 files in a copy of website/ under f/, then serve that copy:
+cd /path/to/website-copy && python3 -m http.server 8771 &
+python3 video/project/record_site.py          # films the site -> video/project/rec/
+python3 video/project/make_project_video.py   # -> demo/pysniff-project-video.mp4
+cp demo/pysniff-project-video.mp4 website/demo.mp4
+```
+
+Set `CHROME` to your Chrome path if it isn't `/usr/bin/google-chrome`, or `FONTS_DIR` if the fonts live elsewhere.
+
+---
+
+## Build demo
+
 
 [`demo/pysniff-demo.mp4`](../demo/pysniff-demo.mp4) — 1:01, 1280×720, 30 fps, H.264, no audio, ~750 KB.
 
 It's made of animated slides drawn with code, not a screen recording. The terminal scene replays the real sniffer output from [`demo/capture.txt`](../demo/capture.txt) line by line.
 
-## Scenes
+### Scenes
 
 | # | Scene | Length | Content |
 |---|---|---|---|
@@ -19,7 +82,7 @@ It's made of animated slides drawn with code, not a screen recording. The termin
 
 ![Code step scene](img/video-code-step.jpg)
 
-## How it's rendered
+### How it's rendered
 
 [`video/make_video.py`](../video/make_video.py):
 
@@ -35,7 +98,7 @@ It's made of animated slides drawn with code, not a screen recording. The termin
 
 Every scene uses identical encoder settings so they can be joined without re-encoding.
 
-## Rebuilding it
+### Rebuilding it
 
 Requirements: Python 3, Pillow, FFmpeg, and the Inter and DejaVu fonts. On Debian/Ubuntu:
 
@@ -45,6 +108,6 @@ pip install pillow
 python3 video/make_video.py
 ```
 
-Font paths are set at the top of the script (`INTER`, `MONO` …); change them if your fonts live elsewhere. Intermediate files go to `video/build/` (ignored by git). The output overwrites `demo/pysniff-demo.mp4`; copy it to `website/demo.mp4` to update the site.
+Font paths are set at the top of the script (`INTER`, `MONO` …); change them if your fonts live elsewhere. Intermediate files go to `video/build/` (ignored by git). The output overwrites `demo/pysniff-demo.mp4`. (The website now shows the project video instead.)
 
 To show a different capture, replace `demo/capture.txt` with new sniffer output and edit the command string `cmd` in the script.

@@ -21,6 +21,7 @@ This is the full build process for the project, in the order it happened: the pa
 15. [Publish to GitHub](#15-publish-to-github)
 16. [Fix the GitHub Pages deploy](#16-fix-the-github-pages-deploy)
 17. [Turn it into a live demo](#17-turn-it-into-a-live-demo)
+18. [Make the project video with original music](#18-make-the-project-video-with-original-music)
 
 ---
 
@@ -312,6 +313,22 @@ A packet sniffer can't run inside a web page, because browsers don't allow raw s
 **17.5 Test the layout** on desktop and phone widths. That caught the top navigation links overlapping on phones; I made the nav scroll sideways instead.
 
 **17.6 Put it online.** I made the repository public, set **Settings → Pages → Source** to **GitHub Actions**, and switched the workflow back to deploying on every push to `main` that changes `website/`. The live demo is at **<https://ghostedmj.github.io/Packet-Sniffer/>**.
+
+## 18. Make the project video with original music
+
+Files: [`video/project/`](../video/project/) — output: [`demo/pysniff-project-video.mp4`](../demo/pysniff-project-video.mp4)
+
+**18.1 Plan the story** in three parts: the sniffer, the live demo, GitHub. Each part opens with a chapter card.
+
+**18.2 Film the website in use.** [`record_site.py`](../video/project/record_site.py) uses Playwright to drive Chrome through a scripted tour while recording the screen: the real capture replaying, "Load a web page", clicking a packet, hovering fields to highlight their bytes, filtering, HTTPS, and questions to the AI assistant. I added a drawn cursor so the clicks are visible, and logged the time of each step to sync the captions.
+
+**18.3 Check the footage and re-film.** In the first take the packet inspector sat mostly below the bottom of the frame, so the "hover a field" moment showed nothing. I changed the tour to scroll the page down for those moments and recorded it again.
+
+**18.4 Compose the music in code.** [`music.py`](../video/project/music.py) synthesizes an original track with NumPy: pad, arpeggio, bass, lead melody and drums at 100 BPM in A minor, building in layers to match the chapters. No samples or third-party audio, so there's no copyright issue. I checked the mix with a spectrogram and loudness meter, which showed too much energy under 40 Hz; lowering the bass and adding a high-pass filter fixed it.
+
+**18.5 Assemble it.** [`make_project_video.py`](../video/project/make_project_video.py) draws the slides, reuses the sniffer scenes from the first video, overlays timed captions on the website recording, joins all scenes without re-encoding, then renders the music to the video's exact length and mixes it in at −16 LUFS.
+
+**18.6 Review and ship.** I checked a contact sheet of stills from every scene, then put the video on the website and in the repo, with the soundtrack on its own as [`demo/soundtrack.mp3`](../demo/soundtrack.mp3).
 
 ---
 

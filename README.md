@@ -4,16 +4,16 @@ A small packet sniffer written in standard-library Python. It opens a raw socket
 
 This repository also contains:
 
-- a **one-minute demo video** that explains how the sniffer is built and replays a real capture
+- a **two-minute project video** with an original soundtrack, plus a one-minute demo of how the sniffer is built
 - a **[live demo website](https://ghostedmj.github.io/Packet-Sniffer/)** where you generate traffic and watch it decoded byte by byte, plus an **AI assistant** — a tiny neural network that runs in the browser and answers questions about the sniffer and networking basics
 - every script used to build the video, train the model, and generate the website
 - a [step-by-step guide to how it was made](docs/HOW_I_MADE_IT.md)
 
 > **Use responsibly.** Only capture traffic on networks and devices you own or are explicitly authorized to monitor. Intercepting other people's traffic without consent is illegal in many places.
 
-[![Demo video — live capture](docs/img/video-live-capture.jpg)](demo/pysniff-demo.mp4)
+[![Project video](docs/img/project-video.jpg)](demo/pysniff-project-video.mp4)
 
-*Click the image to open the demo video ([`demo/pysniff-demo.mp4`](demo/pysniff-demo.mp4)).*
+*Click the image to watch the 2-minute project video ([`demo/pysniff-project-video.mp4`](demo/pysniff-project-video.mp4)): the sniffer, the live demo and the AI assistant, with an original soundtrack. The earlier 1-minute build demo is [`demo/pysniff-demo.mp4`](demo/pysniff-demo.mp4).*
 
 ---
 
@@ -70,7 +70,9 @@ pysniff/
 ├── sniffer.py              the packet sniffer (stdlib only)
 ├── tools/traffic.py        generates test traffic on loopback for the demo
 ├── demo/
-│   ├── pysniff-demo.mp4    the demo video
+│   ├── pysniff-project-video.mp4  the 2-minute project video (with music)
+│   ├── pysniff-demo.mp4    the 1-minute build demo
+│   ├── soundtrack.mp3      the original music track on its own
 │   ├── capture.txt         sniffer output from the demo run
 │   └── demo.pcap           the same capture, open it in Wireshark
 ├── website/                the project site (static; open index.html via a web server)
@@ -82,7 +84,8 @@ pysniff/
 │   ├── train.py            trains the assistant and writes website/model.json
 │   ├── template.html       website source
 │   └── build_site.py       fills the template with sniffer.py + capture → website/index.html
-├── video/make_video.py     renders the demo video from slides + the real capture
+├── video/make_video.py     renders the 1-minute build demo
+├── video/project/          films the website, composes the music, renders the project video
 └── docs/                   detailed documentation and screenshots
 ```
 
@@ -94,7 +97,7 @@ pysniff/
 | [docs/HOW_IT_WORKS.md](docs/HOW_IT_WORKS.md) | Raw sockets, header layouts, `struct` format strings, TCP flags, the pcap format — a walk through `sniffer.py` |
 | [docs/DEMO.md](docs/DEMO.md) | How the demo traffic was generated and a packet-by-packet reading of the capture |
 | [docs/AI_ASSISTANT.md](docs/AI_ASSISTANT.md) | The tiny neural network: features, architecture, training, quantization, limits, how to add topics |
-| [docs/VIDEO.md](docs/VIDEO.md) | How the demo video is rendered and how to rebuild it |
+| [docs/VIDEO.md](docs/VIDEO.md) | How both videos and the original soundtrack are made, and how to rebuild them |
 | [docs/WEBSITE.md](docs/WEBSITE.md) | Website structure, running it locally, deploying with GitHub Pages |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Permission errors, other operating systems, duplicate packets, FAQ |
 
