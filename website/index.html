@@ -28,11 +28,13 @@ button{font:inherit;cursor:pointer}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
 nav b{font-family:var(--h);font-size:20px;margin-right:auto}
-nav .scroll{display:flex;gap:18px;white-space:nowrap}
+nav b{flex:none}
+nav .scroll{display:flex;gap:18px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+nav .scroll a{flex:none}
 nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 0}
 nav a:hover{color:var(--ink)}
 </style>
-<nav><div class="wrap"><b>pysniff</b><div class="scroll"><a href="#how">How it works</a><a href="#capture">Capture</a><a href="#code">Code</a><a href="#ask">Ask</a></div></div></nav>
+<nav><div class="wrap"><b>pysniff</b><div class="scroll"><a href="#live">Live demo</a><a href="#how">How it works</a><a href="#capture">Capture</a><a href="#code">Code</a><a href="#ask">Ask</a></div></div></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 60px)}
@@ -54,13 +56,73 @@ nav a:hover{color:var(--ink)}
     <h1>A packet sniffer in 150 lines of Python</h1>
     <p>pysniff opens a raw socket, catches every Ethernet frame on an interface, and decodes it layer by layer — no libraries, just <code>socket</code> and <code>struct</code>.</p>
     <div class="stats"><div><strong>0</strong>dependencies</div><div><strong>14</strong>packets in the demo</div><div><strong>.pcap</strong>Wireshark-ready</div></div>
-    <div class="cta"><a class="dark" href="#ask">Ask a question</a><a href="#code">Get the code</a></div>
+    <div class="cta"><a class="dark" href="#live">Try it live</a><a href="#ask">Ask a question</a><a href="#code">Get the code</a></div>
   </div>
   <div class="right">
     <video src="demo.mp4" controls playsinline preload="metadata" poster="poster.jpg" aria-label="Demo video: building and running the packet sniffer"></video>
     <div class="cap">Demo · 1 min · how it's built, then a live capture of UDP, ICMP and a full TCP/HTTP conversation</div>
   </div>
 </header>
+
+<style>
+.live{background:var(--term);color:#e5e5e5;border-bottom:0}
+.live h2{color:#fff}.live .lead{color:#a3a3a3}
+.scen{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.scen button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #3a3a3a;background:#141414;color:#f2f2f2;font-weight:600;font-size:15px}
+.scen button:hover{border-color:var(--mint)}
+.scen button.real{background:var(--mint);color:#0a0a0a;border-color:var(--mint)}
+.filt{display:flex;gap:10px 16px;flex-wrap:wrap;align-items:center;font-size:14px;color:#a3a3a3;margin-bottom:12px}
+.filt label{display:flex;align-items:center;gap:8px}
+.filt select,.filt input[type=text]{font:16px var(--m);background:#141414;color:#f2f2f2;border:1.5px solid #3a3a3a;border-radius:8px;min-height:40px;padding:0 10px;width:9em}
+.filt input[type=checkbox]{width:20px;height:20px;accent-color:#b8f5d0}
+.filt button{min-height:40px;padding:0 14px;border-radius:8px;border:1.5px solid #3a3a3a;background:transparent;color:#f2f2f2}
+.cmd{font:14px var(--m);color:#a3a3a3;background:#141414;border-radius:8px;padding:10px 14px;margin-bottom:16px;overflow-x:auto;white-space:nowrap}
+.cmd b{color:var(--mint);font-weight:400}
+.lgrid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:16px}
+.plist{background:#000;border:1px solid #262626;border-radius:12px;height:460px;overflow:auto;font:12.5px/1.6 var(--m);padding:10px 0}
+.plist div{padding:2px 14px;white-space:pre;cursor:pointer}
+.plist div:hover{background:#151515}.plist div.sel{background:#1f2a24}
+.plist .pl{color:#86efac}.plist .dim{color:#7a7a7a}.plist .fl{color:#fde68a}
+.plist .TCP{color:#7cc4ff;font-weight:600}.plist .UDP{color:#d8b4fe;font-weight:600}.plist .ICMP{color:#fdba74;font-weight:600}.plist .ETH{color:#a3a3a3;font-weight:600}
+.stat{display:flex;gap:16px;flex-wrap:wrap;font:13px var(--m);color:#a3a3a3;margin-top:10px}
+.insp{background:#111;border:1px solid #262626;border-radius:12px;height:460px;overflow:auto;padding:14px}
+.insp h3{font-size:18px;color:#fff;margin-bottom:10px}
+.lay{border-left:3px solid var(--c);padding:4px 0 6px 10px;margin-bottom:10px}
+.lay b{display:block;color:var(--c);font:600 14px var(--h);margin-bottom:2px}
+.lay span{display:flex;justify-content:space-between;gap:10px;font:12.5px var(--m);color:#d4d4d4;padding:1px 4px;border-radius:4px;cursor:default}
+.lay span i{font-style:normal;color:#8a8a8a}
+.lay span:hover{background:#262626}
+.hex{font:12px/1.7 var(--m);color:#8a8a8a;margin-top:12px;white-space:pre}
+.hex u{text-decoration:none;color:var(--c)}.hex u.hi{background:var(--c);color:#000}
+.note{font-size:13px;color:#8a8a8a;margin-top:14px}
+@media(max-width:860px){.lgrid{grid-template-columns:1fr}.plist,.insp{height:380px}}
+</style>
+<section class="sec live" id="live"><div class="wrap">
+  <h2>Try it live</h2>
+  <p class="lead">Make some traffic and watch pysniff decode it. Click any packet to see its layers and the exact bytes on the wire; hover a field to find it in the hex.</p>
+  <div class="scen" id="scen">
+    <button class="real" data-s="real">Replay the real capture</button>
+    <button data-s="http">Load a web page</button>
+    <button data-s="dns">DNS lookup</button>
+    <button data-s="ping">Ping</button>
+    <button data-s="https">HTTPS request</button>
+    <button data-s="closed">UDP to a closed port</button>
+  </div>
+  <div class="filt">
+    <label>Protocol <select id="fproto"><option value="">any</option><option>tcp</option><option>udp</option><option>icmp</option></select></label>
+    <label>Port <input type="text" id="fport" inputmode="numeric" placeholder="any"></label>
+    <label>Host <input type="text" id="fhost" placeholder="any IP"></label>
+    <label><input type="checkbox" id="fpay" checked> Payload preview</label>
+    <button type="button" id="clear">Clear</button>
+  </div>
+  <div class="cmd" id="cmd"></div>
+  <div class="lgrid">
+    <div><div class="plist" id="plist" aria-live="polite"></div><div class="stat" id="stat"></div></div>
+    <div class="insp" id="insp"></div>
+  </div>
+  <p class="note">Browsers can't open raw sockets, so the web page, DNS, ping and HTTPS packets are built here byte for byte (example addresses 192.168.1.23 and 203.0.113.80) and decoded with a JavaScript port of sniffer.py's parsers. "Replay the real capture" decodes the actual demo.pcap from this project.</p>
+</div></section>
+
 
 <style>
 .sec{padding:clamp(56px,8vw,96px) 0;border-bottom:1px solid var(--line)}
@@ -356,6 +418,233 @@ footer{padding:36px 0;color:var(--mute);font-size:14px}
 </style>
 <footer><div class="wrap">pysniff · a teaching project. Capture only traffic on networks and devices you own or are authorized to monitor.</div></footer>
 
+<script>
+{
+// ===================== Live demo: build real packet bytes, decode them like sniffer.py =====================
+const PCAP_B64 = "1MOyoQIABAAAAAAAAAAAAP//AAABAAAAQFsnaygWAwA4AAAAOAAAAAAAAAAAAAAAAAAAAAgARQAAKuNwQABAEVlQfwAAAX8AAAGH6BTpABb+KWhlbGxvIGZyb20gdWRwQFsna4UWAwBUAAAAVAAAAAAAAAAAAAAAAAAAAAgARcAARqjTAABAAdMhfwAAAX8AAAEDA8MzAAAAAEUAACrjcEAAQBFZUH8AAAF/AAABh+gU6QAW/iloZWxsbyBmcm9tIHVkcEBbJ2upUAYASgAAAEoAAAAAAAAAAAAAAAAAAAAIAEUAADyIVUAAQAa0ZH8AAAF/AAABr2gfkKkE2esAAAAAoAL/1/4wAAACBP/XBAIICu2pD+cAAAAAAQMDCkBbJ2vGUAYASgAAAEoAAAAAAAAAAAAAAAAAAAAIAEUAADwAAEAAQAY8un8AAAF/AAABH5CvaGx6x5apBNnsoBL/y/4wAAACBP/XBAIIClYRSSvtqQ/nAQMDCkBbJ2vWUAYAQgAAAEIAAAAAAAAAAAAAAAAAAAAIAEUAADSIVkAAQAa0a38AAAF/AAABr2gfkKkE2exseseXgBAAQP4oAAABAQgK7akP51YRSStAWydr7FAGAMIAAADCAAAAAAAAAAAAAAAAAAAACABFAAC0iFdAAEAGs+p/AAABfwAAAa9oH5CpBNnsbHrHl4AYAED+qAAAAQEICu2pD+dWEUkrR0VUIC9zbmlmZmVyLnB5IEhUVFAvMS4xDQpBY2NlcHQtRW5jb2Rpbmc6IGlkZW50aXR5DQpIb3N0OiAxMjcuMC4wLjE6ODA4MA0KVXNlci1BZ2VudDogUHl0aG9uLXVybGxpYi8zLjEzDQpDb25uZWN0aW9uOiBjbG9zZQ0KDQpAWydr+VAGAEIAAABCAAAAAAAAAAAAAAAAAAAACABFAAA0I0VAAEAGGX1/AAABfwAAAR+Qr2hseseXqQTabIAQAED+KAAAAQEIClYRSSvtqQ/nQFsna5NpBgACAQAAAgEAAAAAAAAAAAAAAAAAAAgARQAA9CNGQABABhi8fwAAAX8AAAEfkK9obHrHl6kE2myAGABA/ugAAAEBCApWEUkx7akP50hUVFAvMS4wIDIwMCBPSw0KU2VydmVyOiBTaW1wbGVIVFRQLzAuNiBQeXRob24vMy4xMy4xOA0KRGF0ZTogU3VuLCAyMCBEZWMgMjAyNiAwNDozNjoxNiBHTVQNCkNvbnRlbnQtdHlwZTogdGV4dC94LXB5dGhvbg0KQ29udGVudC1MZW5ndGg6IDcxMDUNCkxhc3QtTW9kaWZpZWQ6IFN1biwgMjAgRGVjIDIwMjYgMDQ6MzQ6NDcgR01UDQoNCkBbJ2uraQYAQgAAAEIAAAAAAAAAAAAAAAAAAAAIAEUAADSIWEAAQAa0aX8AAAF/AAABr2gfkKkE2mxseshXgBAAQP4oAAABAQgK7akP7VYRSTFAWydrDWoGAAMcAAADHAAAAAAAAAAAAAAAAAAACABFABv1I0dAAEAG/bl/AAABfwAAAR+Qr2hseshXqQTabIAYAEAZ6gAAAQEIClYRSTHtqQ/tIyEvdXNyL2Jpbi9lbnYgcHl0aG9uMwoiIiIKcHlzbmlmZiDigJQgYSBzbWFsbCBwYWNrZXQgc25pZmZlciB3cml0dGVuIHdpdGggbm90aGluZyBidXQgdGhlIFB5dGhvbiBzdGFuZGFyZCBsaWJyYXJ5LgoKSG93IGl0IHdvcmtzCiAgMS4gT3BlbiBhIHJhdyBBRl9QQUNLRVQgc29ja2V0IChMaW51eCkuIFRoZSBrZXJuZWwgaGFuZHMgdXMgZXZlcnkgRXRoZXJuZXQKICAgICBmcmFtZSB0aGF0IGNyb3NzZXMgdGhlIGNob3NlbiBpbnRlcmZhY2UsIGhlYWRlcnMgaW5jbHVkZWQuCiAgMi4gUGVlbCB0aGUgbGF5ZXJzIG9mZiBlYWNoIGZyYW1lIHdpdGggc3RydWN0LnVucGFjazoKICAgICAgICBFdGhlcm5ldCAoMTQgYnl0ZXMpIC0+IElQdjQgKDIwKyBieXRlcykgLT4gVENQIC8gVURQIC8gSUNNUAogIDMuIEFwcGx5IG9wdGlvbmFsIGZpbHRlcnMgKHByb3RvY29sLCBwb3J0LCBob3N0KSwgcHJpbnQgYSBvbmUtbGluZSBzdW1tYXJ5LAogICAgIGFuZCBvcHRpb25hbGx5IHNhdmUgZXZlcnkgZnJhbWUgdG8gYSAucGNhcCBmaWxlIFdpcmVzaGFyayBjYW4gb3Blbi4KClJ1biBpdCBhcyByb290IChyYXcgc29ja2V0cyBuZWVkIENBUF9ORVRfUkFXKToKICAgIHN1ZG8gcHl0aG9uMyBzbmlmZmVyLnB5IC1pIGxvIC1jIDIwCiAgICBzdWRvIHB5dGhvbjMgc25pZmZlci5weSAtLXByb3RvIHRjcCAtLXBvcnQgODAgLXcgY2FwdHVyZS5wY2FwCgpPbmx5IGNhcHR1cmUgdHJhZmZpYyBvbiBuZXR3b3JrcyB5b3Ugb3duIG9yIGFyZSBhbGxvd2VkIHRvIG1vbml0b3IuCiIiIgppbXBvcnQgYXJncGFyc2UKaW1wb3J0IHNvY2tldAppbXBvcnQgc3RydWN0CmltcG9ydCBzeXMKaW1wb3J0IHRpbWUKCkVUSF9QX0FMTCA9IDB4MDAwMyAgICAgICAgICAjICJnaXZlIG1lIGV2ZXJ5IHByb3RvY29sIgpFVEhfSERSID0gc3RydWN0LlN0cnVjdCgiITZzNnNIIikKSVBfUFJPVE9TID0gezE6ICJJQ01QIiwgNjogIlRDUCIsIDE3OiAiVURQIn0KVENQX0ZMQUdTID0gWygweDAxLCAiRklOIiksICgweDAyLCAiU1lOIiksICgweDA0LCAiUlNUIiksICgweDA4LCAiUFNIIiksCiAgICAgICAgICAgICAoMHgxMCwgIkFDSyIpLCAoMHgyMCwgIlVSRyIpXQoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSBwYXJzZXJzCmRlZiBtYWMoYjogYnl0ZXMpIC0+IHN0cjoKICAgIHJldHVybiAiOiIuam9pbihmInt4OjAyeH0iIGZvciB4IGluIGIpCgoKZGVmIHBhcnNlX2V0aGVybmV0KGZyYW1lOiBieXRlcyk6CiAgICBkc3QsIHNyYywgZXRoZXJ0eXBlID0gRVRIX0hEUi51bnBhY2soZnJhbWVbOjE0XSkKICAgIHJldHVybiB7InNyYyI6IG1hYyhzcmMpLCAiZHN0IjogbWFjKGRzdCksICJ0eXBlIjogZXRoZXJ0eXBlfSwgZnJhbWVbMTQ6XQoKCmRlZiBwYXJzZV9pcHY0KGRhdGE6IGJ5dGVzKToKICAgIHZlcl9paGwsIHRvcywgdG90YWxfbGVuLCBpZGVudCwgZmxhZ3NfZnJhZywgdHRsLCBwcm90bywgY3N1bSwgc3JjLCBkc3QgPSBcCiAgICAgICAgc3RydWN0LnVucGFjaygiIUJCSEhIQkJINHM0cyIsIGRhdGFbOjIwXSkKICAgIGlobCA9ICh2ZXJfaWhsICYgMHgwRikgKiA0ICAgICAgICAgICAgICAgICAgICAgICMgaGVhZGVyIGxlbmd0aCBpbiBieXRlcwogICAgcmV0dXJuIHsKICAgICAgICAidmVyc2lvbiI6IHZlcl9paGwgPj4gNCwgImlobCI6IGlobCwgImxlbiI6IHRvdGFsX2xlbiwgInR0bCI6IHR0bCwKICAgICAgICAicHJvdG8iOiBwcm90bywgInNyYyI6IHNvY2tldC5pbmV0X250b2Eoc3JjKSwgImRzdCI6IHNvY2tldC5pbmV0X250b2EoZHN0KSwKICAgIH0sIGRhdGFbaWhsOnRvdGFsX2xlbl0KCgpkZWYgcGFyc2VfdGNwKGRhdGE6IGJ5dGVzKToKICAgIHNwb3J0LCBkcG9ydCwgc2VxLCBhY2ssIG9mZl9mbGFncywgd2luZG93ID0gc3RydWN0LnVucGFjaygiIUhISUlISCIsIGRhdGFbOjE2XSkKICAgIG9mZnNldCA9IChvZmZfZmxhZ3MgPj4gMTIpICogNAogICAgZmxhZ3MgPSBbbmFtZSBmb3IgYml0LCBuYW1lIGluIFRDUF9GTEFHUyBpZiBvZmZfZmxhZ3MgJiBiaXRdCiAgICByZXR1cm4geyJzcG9ydCI6IHNwb3J0LCAiZHBvcnQiOiBkcG9ydCwgInNlcSI6IHNlcSwgImFjayI6IGFjaywKICAgICAgICAgICAgImZsYWdzIjogZmxhZ3MsICJ3aW5kb3ciOiB3aW5kb3d9LCBkYXRhW29mZnNldDpdCgoKZGVmIHBhcnNlX3VkcChkYXRhOiBieXRlcyk6CiAgICBzcG9ydCwgZHBvcnQsIGxlbmd0aCwgXyA9IHN0cnVjdC51bnBhY2soIiFISEhIIiwgZGF0YVs6OF0pCiAgICByZXR1cm4geyJzcG9ydCI6IHNwb3J0LCAiZHBvcnQiOiBkcG9ydCwgImxlbiI6IGxlbmd0aH0sIGRhdGFbODpdCgoKZGVmIHBhcnNlX2ljbXAoZGF0YTogYnl0ZXMpOgogICAgaWNtcF90eXBlLCBjb2RlLCBfID0gc3RydWN0LnVucGFjaygiIUJCSCIsIGRhdGFbOjRdKQogICAgbmFtZXMgPSB7MDogImVjaG8tcmVwbHkiLCA4OiAiZWNoby1yZXF1ZXN0IiwgMzogInVucmVhY2hhYmxlIiwgMTE6ICJ0aW1lLWV4Y2VlZGVkIn0KICAgIHJldHVybiB7InR5cGUiOiBpY21wX3R5cGUsICJjb2RlIjogY29kZSwgIm5hbWUiOiBuYW1lcy5nZXQoaWNtcF90eXBlLCBzdHIoaWNtcF90eXBlKSl9LCBkYXRhWzQ6XQoKCmRlZiBwcmV2aWV3KHBheWxvYWQ6IGJ5dGVzLCBuOiBpbnQgPSAzMikgLT4gc3RyOgogICAgIiIiUHJpbnRhYmxlIHByZXZpZXcgb2YgdGhlIGZpcnN0IGJ5dGVzIG9mIGEgcGF5bG9hZC4iIiIKICAgIHJldHVybiAiIi5qb2luKGNocihiKSBpZiAzMiA8PSBiIDwgMTI3IGVsc2UgIi4iIGZvciBiIGluIHBheWxvYWRbOm5dKQoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSBwY2FwIHdyaXRlcgpjbGFzcyBQY2FwV3JpdGVyOgogICAgIiIiV3JpdGVzIHRoZSBjbGFzc2ljIGxpYnBjYXAgZm9ybWF0IChyZWFkYWJsZSBieSBXaXJlc2hhcmsgLyB0Y3BkdW1wIC1yKS4iIiIKCiAgICBkZWYgX19pbml0X18oc2VsZiwgcGF0aDogc3RyKToKICAgICAgICBzZWxmLmYgPSBvcGVuKHBhdGgsICJ3YiIpCiAgICAgICAgIyBtYWdpYywgdjIuNCwgdHosIHNpZ2ZpZ3MsIHNuYXBsZW4sIGxpbmt0eXBlIDEgPSBFdGhlcm5ldAogICAgICAgIHNlbGYuZi53cml0ZShzdHJ1Y3QucGFjaygiPElISGlJSUkiLCAweEExQjJDM0Q0LCAyLCA0LCAwLCAwLCA2NTUzNSwgMSkpCgogICAgZGVmIHdyaXRlKHNlbGYsIGZyYW1lOiBieXRlcywgdHM6IGZsb2F0KToKICAgICAgICBzZWMsIHVzZWMgPSBpbnQodHMpLCBpbnQoKHRzICUgMSkgKiAxXzAwMF8wMDApCiAgICAgICAgc2VsZi5mLndyaXRlKHN0cnVjdC5wYWNrKCI8SUlJSSIsIHNlYywgdXNlYywgbGVuKGZyYW1lKSwgbGVuKGZyYW1lKSkpCiAgICAgICAgc2VsZi5mLndyaXRlKGZyYW1lKQoKICAgIGRlZiBjbG9zZShzZWxmKToKICAgICAgICBzZWxmLmYuY2xvc2UoKQoKCiMgLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLS0tLSBtYWluIGxvb3AKZGVmIHN1bW1hcml6ZShmcmFtZTogYnl0ZXMsIGFyZ3MpOgogICAgIiIiUmV0dXJuIGEgc3VtbWFyeSBsaW5lIGZvciB0aGUgZnJhbWUsIG9yIE5vbmUgaWYgYSBmaWx0ZXIgcmVqZWN0cyBpdC4iIiIKICAgIGV0aCwgcmVzdCA9IHBhcnNlX2V0aGVybmV0KGZyYW1lKQogICAgaWYgZXRoWyJ0eXBlIl0gIT0gMHgwODAwOiAgICAgICAgICAgICAgICAgIyBvbmx5IElQdjQgaW4gdGhpcyBzbmlmZmVyCiAgICAgICAgcmV0dXJuIE5vbmUgaWYgKGFyZ3MucHJvdG8gb3IgYXJncy5wb3J0IG9yIGFyZ3MuaG9zdCkgZWxzZSBcCiAgICAgICAgICAgIGYiRVRIICB7ZXRoWydzcmMnXX0gLT4ge2V0aFsnZHN0J119IHR5cGU9MHh7ZXRoWyd0eXBlJ106MDR4fSIKCiAgICBpcCwgcmVzdCA9IHBhcnNlX2lwdjQocmVzdCkKICAgIHByb3RvID0gSVBfUFJPVE9TLmdldChpcFsicHJvdG8iXSwgc3RyKGlwWyJwcm90byJdKSkKICAgIGlmIGFyZ3MucHJvdG8gYW5kIHByb3RvLmxvd2VyKCkgIT0gYXJncy5wcm90bzoKICAgICAgICByZXR1cm4gTm9uZQogICAgaWYgYXJncy5ob3N0IGFuZCBhcmdzLmhvc3Qgbm90IGluIChpcFsic3JjIl0sIGlwWyJkc3QiXSk6CiAgICAgICAgcmV0dXJuIE5vbmUKCiAgICBpZiBwcm90byA9PSAiVENQIjoKICAgICAgICBzZWcsIHBheWxvYWQgPSBwYXJzZV90Y3AocmVzdCkKICAgICAgICBpZiBhcmdzLnBvcnQgYW5kIGFyZ3MucG9ydCBub3QgaW4gKHNlZ1sic3BvcnQiXSwgc2VnWyJkcG9ydCJdKToKICAgICAgICAgICAgcmV0dXJuIE5vbmUKICAgICAgICBkZXRhaWwgPSAoZiJ7aXBbJ3NyYyddfTp7c2VnWydzcG9ydCddfSAtPiB7aXBbJ2RzdCddfTp7c2VnWydkcG9ydCddfSAiCiAgICAgICAgICAgICAgICAgIGYiW3snLCcuam9pbihzZWdbJ2ZsYWdzJ10pfV0gc2VxPXtzZWdbJ3NlcSddfSB3aW49e3NlZ1snd2luZG93J119IGxlbj17bGVuKHBheWxvYWQpfSIpCiAgICBlbGlmIHByb3RvID09ICJVRFAiOgogICAgICAgIHNlZywgcGF5bG9hZCA9IHBhcnNlX3VkcChyZXN0KQogICAgICAgIGlmIGFyZ3MucG9ydCBhbmQgYXJncy5wb3J0IG5vdCBpbiAoc2VnWyJzcG9ydCJdLCBzZWdbImRwb3J0Il0pOgogICAgICAgICAgICByZXR1cm4gTm9uZQogICAgICAgIGRldGFpbCA9IGYie2lwWydzcmMnXX06e3NlZ1snc3BvcnQnXX0gLT4ge2lwWydkc3QnXX06e3NlZ1snZHBvcnQnXX0gbGVuPXtsZW4ocGF5bG9hZCl9IgogICAgZWxpZiBwcm90byA9PSAiSUNNUCI6CiAgICAgICAgaWYgYXJncy5wb3J0OgogICAgICAgICAgICByZXR1cm4gTm9uZQogICAgICAgIHNlZywgcGF5bG9hZCA9IHBhcnNlX2ljbXAocmVzdCkKICAgICAgICBkZXRhaWwgPSBmIntpcFsnc3JjJ119IC0+IHtpcFsnZHN0J119IHtzZWdbJ25hbWUnXX0gdHRsPXtpcFsndHRsJ119IgogICAgZWxzZToKICAgICAgICBwYXlsb2FkID0gcmVzdAogICAgICAgIGRldGFpbCA9IGYie2lwWydzcmMnXX0gLT4ge2lwWydkc3QnXX0gcHJvdG89e3Byb3RvfSIKCiAgICBsaW5lID0gZiJ7cHJvdG86PDR9IHtkZXRhaWx9IgogICAgaWYgYXJncy5wYXlsb2FkIGFuZCBwYXlsb2FkOgogICAgICAgIGxpbmUgKz0gZidcbiAgICAgIHBheWxvYWQ6ICJ7cHJldmlldyhwYXlsb2FkKX0iJwogICAgcmV0dXJuIGxpbmUKCgpkZWYgbWFpbigpOgogICAgYXAgPSBhcmdwYXJzZS5Bcmd1bWVudFBhcnNlcihkZXNjcmlwdGlvbj0iVGlueSByYXctc29ja2V0IHBhY2tldCBzbmlmZmVyIikKICAgIGFwLmFkZF9hcmd1bWVudCgiLWkiLCAiLS1pZmFjZSIsIGhlbHA9ImludGVyZmFjZSB0byBiaW5kIChkZWZhdWx0OiBhbGwpIikKICAgIGFwLmFkZF9hcmd1bWVudCgiLWMiLCAiLS1jb3VudCIsIHR5cGU9aW50LCBkZWZhdWx0PTAsIGhlbHA9InN0b3AgYWZ0ZXIgTiBwYWNrZXRzIikKICAgIGFwLmFkZF9hcmd1bWVudCgiLS1wcm90byIsIGNob2ljZXM9WyJ0Y3AiLCAidWRwIiwgImljbXAiXSwgaGVscD0icHJvdG9jb2wgZmlsdGVyIikKICAgIGFwLmFkZF9hcmd1bWVudCgiLS1wb3J0IiwgdHlwZT1pbnQsIGhlbHA9InBvcnQgZmlsdGVyICh0Y3AvdWRwKSIpCiAgICBhcC5hZGRfYXJndW1lbnQoIi0taG9zdCIsIGhlbHA9Im9ubHkgcGFja2V0cyB0by9mcm9tIHRoaXMgSVB2NCBhZGRyZXNzIikKICAgIGFwLmFkZF9hcmd1bWVudCgiLXAiLCAiLS1wYXlsb2FkIiwgYWN0aW9uPSJzdG9yZV90cnVlIiwgaGVscD0ic2hvdyBwYXlsb2FkIHByZXZpZXciKQogICAgYXAuYWRkX2FyZ3VtZW50KCItdyIsICItLXdyaXRlIiwgaGVscD0ic2F2ZSBtYXRjaGluZyBmcmFtZXMgdG8gYSAucGNhcCBmaWxlIikKICAgIGFyZ3MgPSBhcC5wYXJzZV9hcmdzKCkKCiAgICB0cnk6CiAgICAgICAgc29jayA9IHNvY2tldC5zb2NrZXQoc29ja2V0LkFGX1BBQ0tFVCwgc29ja2V0LlNPQ0tfUkFXLCBzb2NrZXQubnRvaHMoRVRIX1BfQUxMKSkKICAgIGV4Y2VwdCBQZXJtaXNzaW9uRXJyb3I6CiAgICAgICAgc3lzLmV4aXQoIlJhdyBzb2NrZXRzIG5lZWQgcm9vdDogcnVuIHdpdGggc3Vkby4iKQogICAgZXhjZXB0IEF0dHJpYnV0ZUVycm9yOgogICAgICAgIHN5cy5leGl0KCJBRl9QQUNLRVQgaXMgTGludXgtb25seS4iKQogICAgaWYgYXJncy5pZmFjZToKICAgICAgICBzb2NrLmJpbmQoKGFyZ3MuaWZhY2UsIDApKQoKICAgIHBjYXAgPSBQY2FwV3JpdGVyKGFyZ3Mud3JpdGUpIGlmIGFyZ3Mud3JpdGUgZWxzZSBOb25lCiAgICBzZWVuLCBzdGFydCA9IDAsIHRpbWUudGltZSgpCiAgICBwcmludChmIlsqXSBzbmlmZmluZyBvbiB7YXJncy5pZmFjZSBvciAnYWxsIGludGVyZmFjZXMnfSDigJQgQ3RybCtDIHRvIHN0b3AiKQogICAgdHJ5OgogICAgICAgIHdoaWxlIG5vdCBhcmdzLmNvdW50IG9yIHNlZW4gPCBhcmdzLmNvdW50OgogICAgICAgICAgICBmcmFtZSwgYWRkciA9IHNvY2sucmVjdmZyb20oNjU1MzUpCiAgICAgICAgICAgIGlmIGFkZHJbMl0gPT0gc29ja2V0LlBBQ0tFVF9PVVRHT0lORyBhbmQgYXJncy5pZmFjZSA9PSAibG8iOgogICAgICAgICAgICAgICAgY29udGludWUgICAgICAgICAgICAgICAgICAgICAgIyBsb29wYmFjayBzaG93cyBlYWNoIHBhY2tldCB0d2ljZQogICAgICAgICAgICBsaW5lID0gc3VtbWFyaXplKGZyYW1lLCBhcmdzKQogICAgICAgICAgICBpZiBsaW5lIGlzIE5vbmU6CiAgICAgICAgICAgICAgICBjb250aW51ZQogICAgICAgICAgICBzZWVuICs9IDEKICAgICAgICAgICAgcHJpbnQoZiJ7c2Vlbjo+NH0ge3RpbWUudGltZSgpIC0gc3RhcnQ6Ny4zZn1zICB7bGluZX0iLCBmbHVzaD1UcnVlKQogICAgICAgICAgICBpZiBwY2FwOgogICAgICAgICAgICAgICAgcGNhcC53cml0ZShmcmFtZSwgdGltZS50aW1lKCkpCiAgICBleGNlcHQgS2V5Ym9hcmRJbnRlcnJ1cHQ6CiAgICAgICAgcGFzcwogICAgZmluYWxseToKICAgICAgICBpZiBwY2FwOgogICAgICAgICAgICBwY2FwLmNsb3NlKCkKICAgICAgICBwcmludChmIlsqXSB7c2Vlbn0gcGFja2V0cyBjYXB0dXJlZCIgKyAoZiIsIHNhdmVkIHRvIHthcmdzLndyaXRlfSIgaWYgcGNhcCBlbHNlICIiKSkKCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgbWFpbigpCkBbJ2tJagYAQgAAAEIAAAAAAAAAAAAAAAAAAAAIAEUAADSIWUAAQAa0aH8AAAF/AAABr2gfkKkE2mxseuQYgBAAbP4oAAABAQgK7akP7VYRSTFAWydrWWoGAEIAAABCAAAAAAAAAAAAAAAAAAAACABFAAA0I0hAAEAGGXp/AAABfwAAAR+Qr2hseuQYqQTabIARAED+KAAAAQEIClYRSTHtqQ/tQFsna2VqBgBCAAAAQgAAAAAAAAAAAAAAAAAAAAgARQAANIhaQABABrRnfwAAAX8AAAGvaB+QqQTabGx65BmAEQBs/igAAAEBCArtqQ/uVhFJMUBbJ2txagYAQgAAAEIAAAAAAAAAAAAAAAAAAAAIAEUAADQjSUAAQAYZeX8AAAF/AAABH5CvaGx65BmpBNptgBAAQP4oAAABAQgKVhFJMu2pD+4=";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- byte helpers ----------
+const u16 = n => [(n >> 8) & 255, n & 255];
+const u32 = n => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255];
+const ip4 = s => s.split('.').map(Number);
+const macb = s => s.split(':').map(h => parseInt(h, 16));
+const str = s => [...s].map(c => c.charCodeAt(0) & 255);
+const rnd = n => Array.from({length: n}, () => Math.random() * 256 | 0);
+const csum = b => { let s = 0; for (let i = 0; i < b.length; i += 2) s += (b[i] << 8) + (b[i + 1] || 0); while (s >> 16) s = (s & 0xffff) + (s >> 16); return ~s & 0xffff; };
+
+// ---------- packet builders ----------
+const ME = '192.168.1.23', SRV = '203.0.113.80', DNS = '192.168.1.1';
+const MAC_ME = '3c:22:fb:1a:7e:01', MAC_GW = '00:1b:2c:3d:4e:5f';
+let ipid = 0x3a10;
+function frame(src, dst, proto, l4, ttl = 64) {
+  const toMe = dst === ME;
+  const ip = [0x45, 0, ...u16(20 + l4.length), ...u16(ipid++ & 0xffff), 0x40, 0, ttl, proto, 0, 0, ...ip4(src), ...ip4(dst)];
+  const c = csum(ip); ip[10] = c >> 8; ip[11] = c & 255;
+  const eth = [...macb(toMe ? MAC_ME : MAC_GW), ...macb(toMe ? MAC_GW : MAC_ME), 0x08, 0x00];
+  return new Uint8Array([...eth, ...ip, ...l4]);
+}
+const pseudo = (src, dst, proto, len) => [...ip4(src), ...ip4(dst), 0, proto, ...u16(len)];
+function tcp(src, dst, sp, dp, seq, ack, flags, data = [], win = 502) {
+  const F = {FIN: 1, SYN: 2, RST: 4, PSH: 8, ACK: 16};
+  const fl = flags.split(',').reduce((a, f) => a | F[f], 0);
+  const h = [...u16(sp), ...u16(dp), ...u32(seq), ...u32(ack), 0x50, fl, ...u16(win), 0, 0, 0, 0, ...data];
+  const c = csum([...pseudo(src, dst, 6, h.length), ...h]); h[16] = c >> 8; h[17] = c & 255;
+  return frame(src, dst, 6, h);
+}
+function udp(src, dst, sp, dp, data) {
+  const h = [...u16(sp), ...u16(dp), ...u16(8 + data.length), 0, 0, ...data];
+  const c = csum([...pseudo(src, dst, 17, h.length), ...h]) || 0xffff; h[6] = c >> 8; h[7] = c & 255;
+  return frame(src, dst, 17, h);
+}
+function icmp(src, dst, type, code, rest, ttl) {
+  const h = [type, code, 0, 0, ...rest]; const c = csum(h); h[2] = c >> 8; h[3] = c & 255;
+  return frame(src, dst, 1, h, ttl);
+}
+
+// a TCP conversation: handshake, request/response exchange, close
+function conversation(sp, dp, req, resp) {
+  let a = Math.random() * 2 ** 32 >>> 0, b = Math.random() * 2 ** 32 >>> 0, out = [];
+  out.push([tcp(ME, SRV, sp, dp, a, 0, 'SYN', [], 64240), 0]);
+  out.push([tcp(SRV, ME, dp, sp, b, a + 1, 'SYN,ACK', [], 65535), 38]);
+  a++; b++;
+  out.push([tcp(ME, SRV, sp, dp, a, b, 'ACK'), 1]);
+  out.push([tcp(ME, SRV, sp, dp, a, b, 'PSH,ACK', req), 2]); a += req.length;
+  out.push([tcp(SRV, ME, dp, sp, b, a, 'ACK'), 37]);
+  for (const r of resp) { out.push([tcp(SRV, ME, dp, sp, b, a, 'PSH,ACK', r), 60]); b += r.length; out.push([tcp(ME, SRV, sp, dp, a, b, 'ACK'), 1]); }
+  out.push([tcp(ME, SRV, sp, dp, a, b, 'FIN,ACK'), 30]);
+  out.push([tcp(SRV, ME, dp, sp, b, a + 1, 'FIN,ACK'), 38]);
+  out.push([tcp(ME, SRV, sp, dp, a + 1, b + 1, 'ACK'), 1]);
+  return out;
+}
+const eport = () => 49152 + (Math.random() * 16000 | 0);
+const dnsName = n => n.split('.').flatMap(l => [l.length, ...str(l)]).concat(0);
+const SCEN = {
+  http() {
+    const html = '<!doctype html><html><head><title>Example</title></head><body><h1>Hello from the server</h1></body></html>';
+    return conversation(eport(), 80,
+      str(`GET / HTTP/1.1\r\nHost: example.test\r\nUser-Agent: curl/8.5\r\nAccept: */*\r\n\r\n`),
+      [str(`HTTP/1.1 200 OK\r\nContent-Type: text/html\r\nContent-Length: ${html.length}\r\n\r\n` + html)]);
+  },
+  https() {
+    const hello = [0x16, 3, 1, 0, 0xc0, 1, 0, 0, 0xbc, 3, 3, ...rnd(32), 0x20, ...rnd(32), 0, 2, 0x13, 1, 1, 0, 0, 0x91, ...rnd(145)];
+    return conversation(eport(), 443, hello, [[0x16, 3, 3, 0, 0x7a, ...rnd(122)], [0x17, 3, 3, 1, 0, ...rnd(256)]]);
+  },
+  dns() {
+    const id = rnd(2), sp = eport(), q = [...dnsName('example.test'), 0, 1, 0, 1];
+    return [[udp(ME, DNS, sp, 53, [...id, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, ...q]), 0],
+            [udp(DNS, ME, 53, sp, [...id, 0x81, 0x80, 0, 1, 0, 1, 0, 0, 0, 0, ...q, 0xc0, 0x0c, 0, 1, 0, 1, ...u32(300), 0, 4, ...ip4(SRV)]), 24]];
+  },
+  ping() {
+    const id = rnd(2), out = [];
+    for (let s = 1; s <= 3; s++) {
+      const data = [...rnd(8), ...Array.from({length: 48}, (_, i) => 0x10 + i)];
+      out.push([icmp(ME, SRV, 8, 0, [...id, ...u16(s), ...data], 64), s === 1 ? 0 : 960]);
+      out.push([icmp(SRV, ME, 0, 0, [...id, ...u16(s), ...data], 54), 38]);
+    }
+    return out;
+  },
+  closed() {
+    const u = udp(ME, SRV, eport(), 5353, str('hello from udp'));
+    return [[u, 0], [icmp(SRV, ME, 3, 3, [0, 0, 0, 0, ...u.slice(14, 14 + 28)], 54), 39]];
+  },
+  real() {
+    const b = Uint8Array.from(atob(PCAP_B64), c => c.charCodeAt(0)), dv = new DataView(b.buffer), out = [];
+    let o = 24, last = null;
+    while (o + 16 <= b.length) {
+      const t = dv.getUint32(o, true) + dv.getUint32(o + 4, true) / 1e6, n = dv.getUint32(o + 8, true);
+      out.push([b.slice(o + 16, o + 16 + n), last === null ? 0 : Math.max(1, (t - last) * 1000)]); last = t; o += 16 + n;
+    }
+    return out;
+  }
+};
+
+// ---------- decoder (mirrors sniffer.py) ----------
+const FLAGS = [[1, 'FIN'], [2, 'SYN'], [4, 'RST'], [8, 'PSH'], [16, 'ACK'], [32, 'URG']];
+const ICMPN = {0: 'echo-reply', 8: 'echo-request', 3: 'unreachable', 11: 'time-exceeded'};
+const hexs = (b, a, z) => [...b.slice(a, z)].map(x => x.toString(16).padStart(2, '0'));
+const mac = (b, a) => hexs(b, a, a + 6).join(':');
+const ipstr = (b, a) => [...b.slice(a, a + 4)].join('.');
+const prev = p => [...p.slice(0, 32)].map(c => c >= 32 && c < 127 ? String.fromCharCode(c) : '.').join('');
+function decode(b) {
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength), L = [];
+  const type = dv.getUint16(12);
+  L.push({name: 'Ethernet', c: '#a3a3a3', a: 0, z: 14, f: [['Destination MAC', mac(b, 0), 0, 6], ['Source MAC', mac(b, 6), 6, 12], ['EtherType', '0x' + type.toString(16).padStart(4, '0') + (type === 0x800 ? ' (IPv4)' : ''), 12, 14]]});
+  const d = {L, b, len: b.length};
+  if (type !== 0x0800) { d.proto = 'ETH'; d.detail = `${mac(b, 6)} -> ${mac(b, 0)} type=0x${type.toString(16).padStart(4, '0')}`; d.payload = b.slice(14); return d; }
+  const ihl = (b[14] & 15) * 4, tot = dv.getUint16(16), P = b[23], ip = 14, end = Math.min(b.length, 14 + tot);
+  d.src = ipstr(b, 26); d.dst = ipstr(b, 30); d.ttl = b[22];
+  d.proto = {1: 'ICMP', 6: 'TCP', 17: 'UDP'}[P] || String(P);
+  L.push({name: 'IPv4', c: '#fde68a', a: ip, z: ip + ihl, f: [['Version / header length', `${b[14] >> 4} / ${ihl} bytes`, 14, 15], ['Total length', tot, 16, 18], ['Identification', '0x' + dv.getUint16(18).toString(16), 18, 20], ['TTL', d.ttl, 22, 23], ['Protocol', `${P} (${d.proto})`, 23, 24], ['Header checksum', '0x' + dv.getUint16(24).toString(16).padStart(4, '0'), 24, 26], ['Source IP', d.src, 26, 30], ['Destination IP', d.dst, 30, 34]]});
+  const t = ip + ihl;
+  if (P === 6) {
+    const sp = dv.getUint16(t), dp = dv.getUint16(t + 2), seq = dv.getUint32(t + 4), ack = dv.getUint32(t + 8), of = dv.getUint16(t + 12), win = dv.getUint16(t + 14), off = (of >> 12) * 4;
+    const fl = FLAGS.filter(([bit]) => of & bit).map(x => x[1]);
+    d.sport = sp; d.dport = dp; d.payload = b.slice(t + off, end);
+    d.detail = `${d.src}:${sp} -> ${d.dst}:${dp} [${fl.join(',')}] seq=${seq} win=${win} len=${d.payload.length}`;
+    L.push({name: 'TCP', c: '#7cc4ff', a: t, z: t + off, f: [['Source port', sp, t, t + 2], ['Destination port', dp, t + 2, t + 4], ['Sequence number', seq, t + 4, t + 8], ['Ack number', ack, t + 8, t + 12], ['Header length / flags', `${off} bytes / ${fl.join(', ') || 'none'}`, t + 12, t + 14], ['Window', win, t + 14, t + 16], ['Checksum', '0x' + dv.getUint16(t + 16).toString(16).padStart(4, '0'), t + 16, t + 18]]});
+  } else if (P === 17) {
+    const sp = dv.getUint16(t), dp = dv.getUint16(t + 2);
+    d.sport = sp; d.dport = dp; d.payload = b.slice(t + 8, end);
+    d.detail = `${d.src}:${sp} -> ${d.dst}:${dp} len=${d.payload.length}`;
+    L.push({name: 'UDP', c: '#d8b4fe', a: t, z: t + 8, f: [['Source port', sp, t, t + 2], ['Destination port', dp, t + 2, t + 4], ['Length', dv.getUint16(t + 4), t + 4, t + 6], ['Checksum', '0x' + dv.getUint16(t + 6).toString(16).padStart(4, '0'), t + 6, t + 8]]});
+  } else if (P === 1) {
+    const ty = b[t], co = b[t + 1]; d.payload = b.slice(t + 4, end);
+    d.detail = `${d.src} -> ${d.dst} ${ICMPN[ty] ?? ty} ttl=${d.ttl}`;
+    L.push({name: 'ICMP', c: '#fdba74', a: t, z: t + 4, f: [['Type', `${ty} (${ICMPN[ty] ?? '?'})`, t, t + 1], ['Code', co + (ty === 3 && co === 3 ? ' (port unreachable)' : ''), t + 1, t + 2], ['Checksum', '0x' + dv.getUint16(t + 2).toString(16).padStart(4, '0'), t + 2, t + 4]]});
+  } else { d.payload = b.slice(t, end); d.detail = `${d.src} -> ${d.dst} proto=${d.proto}`; }
+  if (d.payload.length) {
+    const a = end - d.payload.length, p = d.payload;
+    let what = `"${prev(p)}"`;
+    if (p[0] === 0x16 || p[0] === 0x17) what = p[0] === 0x16 ? 'TLS handshake — encrypted, unreadable' : 'TLS application data — encrypted';
+    else if (d.sport === 53 || d.dport === 53) what = 'DNS ' + (p[2] & 0x80 ? 'answer' : 'query') + ' for ' + dnsQ(p);
+    L.push({name: 'Payload', c: '#86efac', a, z: end, f: [[`${p.length} bytes`, what, a, end]]});
+  }
+  return d;
+}
+function dnsQ(p) { let o = 12, n = []; while (p[o] && n.length < 10) { n.push(String.fromCharCode(...p.slice(o + 1, o + 1 + p[o]))); o += p[o] + 1; } return n.join('.') || '?'; }
+
+// ---------- capture state & filters ----------
+let pkts = [], shown = 0, t0 = null, sel = null, timers = [], seen = 0;
+const F = () => ({proto: $('fproto').value, port: parseInt($('fport').value) || 0, host: $('fhost').value.trim(), pay: $('fpay').checked});
+function pass(d, f) {
+  if (d.proto === 'ETH') return !(f.proto || f.port || f.host);
+  if (f.proto && d.proto.toLowerCase() !== f.proto) return false;
+  if (f.host && f.host !== d.src && f.host !== d.dst) return false;
+  if (f.port && (d.proto === 'ICMP' || (f.port !== d.sport && f.port !== d.dport))) return false;
+  return true;
+}
+function line(d, n) {
+  const f = F(), det = esc(d.detail).replace(/\[[A-Z,]*\]/, x => `<span class="fl">${x}</span>`);
+  let h = `<span class="dim">${String(n).padStart(4)} ${d.t.toFixed(3).padStart(7)}s  </span><span class="${esc(d.proto)}">${esc(d.proto.padEnd(4))}</span> ${det}`;
+  if (f.pay && d.payload?.length) h += `\n<span class="pl">      payload: "${esc(prev(d.payload))}"</span>`;
+  return h;
+}
+function render() {
+  const f = F(), box = $('plist'); let n = 0, html = '';
+  for (const d of pkts) if (pass(d, f)) { n++; html += `<div data-i="${d.i}"${d === sel ? ' class="sel"' : ''}>${line(d, n)}</div>`; }
+  box.innerHTML = html || '<div class="dim">  waiting for packets — pick some traffic above</div>';
+  box.scrollTop = box.scrollHeight; shown = n; stat(); cmd();
+}
+function stat() {
+  const c = {}; for (const d of pkts) c[d.proto] = (c[d.proto] || 0) + 1;
+  $('stat').textContent = `${pkts.length} captured · ${shown} shown` + Object.entries(c).map(([k, v]) => ` · ${k} ${v}`).join('');
+}
+function cmd() {
+  const f = F(); let s = 'sudo python3 sniffer.py';
+  if (f.proto) s += ' --proto ' + f.proto; if (f.port) s += ' --port ' + f.port; if (f.host) s += ' --host ' + f.host; if (f.pay) s += ' -p';
+  $('cmd').innerHTML = `<b>$</b> ${esc(s)}`;
+}
+
+// ---------- inspector ----------
+function inspect(d) {
+  sel = d;
+  if (!d) { $('insp').innerHTML = '<h3>Packet inspector</h3><p class="note">Click a packet to see its headers and bytes.</p>'; return; }
+  const n = pkts.filter(x => pass(x, F())).indexOf(d) + 1;
+  let h = `<h3>Packet ${n || d.i + 1} · ${d.len} bytes</h3>`;
+  for (const l of d.L) h += `<div class="lay" style="--c:${l.c}"><b>${esc(l.name)}</b>${l.f.map(([k, v, a, z]) => `<span data-a="${a}" data-z="${z}"><i>${esc(k)}</i>${esc(v)}</span>`).join('')}</div>`;
+  const col = i => d.L.find(l => i >= l.a && i < l.z)?.c || '#8a8a8a';
+  let hx = '';
+  for (let r = 0; r < d.len; r += 16) {
+    hx += r.toString(16).padStart(4, '0') + '  ';
+    for (let i = r; i < r + 16; i++) hx += i < d.len ? `<u data-b="${i}" style="--c:${col(i)}">${d.b[i].toString(16).padStart(2, '0')}</u> ` : '   ';
+    hx += ' ' + esc([...d.b.slice(r, r + 16)].map(c => c >= 32 && c < 127 ? String.fromCharCode(c) : '.').join('')) + '\n';
+  }
+  $('insp').innerHTML = h + `<div class="hex">${hx}</div>`;
+  for (const el of $('plist').children) el.classList.toggle('sel', +el.dataset.i === d.i);
+}
+$('insp').addEventListener('mouseover', e => {
+  const s = e.target.closest('span[data-a]'); for (const u of $('insp').querySelectorAll('u.hi')) u.classList.remove('hi');
+  if (s) for (let i = +s.dataset.a; i < +s.dataset.z; i++) $('insp').querySelector(`u[data-b="${i}"]`)?.classList.add('hi');
+});
+$('plist').addEventListener('click', e => { const r = e.target.closest('div[data-i]'); if (r) inspect(pkts[+r.dataset.i]); });
+
+// ---------- playback ----------
+function add(bytes) {
+  const now = performance.now(); if (t0 === null) t0 = now;
+  const d = decode(bytes); d.t = (now - t0) / 1000; d.i = pkts.length; pkts.push(d);
+  if (pkts.length > 600) { pkts = pkts.slice(-500); pkts.forEach((p, i) => p.i = i); }
+  if (pass(d, F())) { if (!sel || sel === pkts[d.i - 1]) inspect(d); }
+  render();
+}
+function play(name) {
+  let at = 0;
+  for (const [b, gap] of SCEN[name]()) { at += reduce ? 0 : Math.min(gap, 1200) * (name === 'real' ? 1 : 4) + (name === 'real' ? 90 : 0); timers.push(setTimeout(() => add(b), at)); }
+}
+$('scen').addEventListener('click', e => { const b = e.target.closest('button[data-s]'); if (b) play(b.dataset.s); });
+for (const id of ['fproto', 'fport', 'fhost', 'fpay']) $(id).addEventListener('input', () => { render(); if (sel && !pass(sel, F())) inspect(null); });
+$('clear').addEventListener('click', () => { timers.forEach(clearTimeout); timers = []; pkts = []; t0 = null; inspect(null); render(); });
+
+inspect(null); render();
+// open mid-use: start replaying the real capture when the section first comes into view
+const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); if (!pkts.length) play('real'); } }, {threshold: 0.25});
+io.observe($('live'));
+self.__live = {decode, SCEN, pkts: () => pkts};
+}
+
+</script>
 <script>
 {
 const RUN = ["[*] sniffing on lo \u2014 Ctrl+C to stop", "   1   1.314s  UDP  127.0.0.1:34792 -> 127.0.0.1:5353 len=14", "      payload: \"hello from udp\"", "   2   1.314s  ICMP 127.0.0.1 -> 127.0.0.1 unreachable ttl=64", "      payload: \"....E..*.p@.@.YP...............)\"", "   3   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [SYN] seq=2835667435 win=65495 len=0", "   4   1.525s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [SYN,ACK] seq=1819985814 win=65483 len=0", "   5   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667436 win=64 len=0", "   6   1.525s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [PSH,ACK] seq=2835667436 win=64 len=128", "      payload: \"GET /sniffer.py HTTP/1.1..Accept\"", "   7   1.525s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [ACK] seq=1819985815 win=64 len=0", "   8   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [PSH,ACK] seq=1819985815 win=64 len=192", "      payload: \"HTTP/1.0 200 OK..Server: SimpleH\"", "   9   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667564 win=64 len=0", "  10   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [PSH,ACK] seq=1819986007 win=64 len=7105", "      payload: \"#!/usr/bin/env python3.\"\"\".pysni\"", "  11   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [ACK] seq=2835667564 win=108 len=0", "  12   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [FIN,ACK] seq=1819993112 win=64 len=0", "  13   1.532s  TCP  127.0.0.1:44904 -> 127.0.0.1:8080 [FIN,ACK] seq=2835667564 win=108 len=0", "  14   1.532s  TCP  127.0.0.1:8080 -> 127.0.0.1:44904 [ACK] seq=1819993113 win=64 len=0", "[*] 14 packets captured, saved to demo.pcap"];

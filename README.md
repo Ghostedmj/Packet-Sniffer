@@ -5,7 +5,7 @@ A small packet sniffer written in standard-library Python. It opens a raw socket
 This repository also contains:
 
 - a **one-minute demo video** that explains how the sniffer is built and replays a real capture
-- a **project website** with an **AI assistant** — a tiny neural network that runs in the browser and answers questions about the sniffer and networking basics
+- a **[live demo website](https://ghostedmj.github.io/Packet-Sniffer/)** where you generate traffic and watch it decoded byte by byte, plus an **AI assistant** — a tiny neural network that runs in the browser and answers questions about the sniffer and networking basics
 - every script used to build the video, train the model, and generate the website
 - a [step-by-step guide to how it was made](docs/HOW_I_MADE_IT.md)
 
@@ -98,11 +98,21 @@ pysniff/
 | [docs/WEBSITE.md](docs/WEBSITE.md) | Website structure, running it locally, deploying with GitHub Pages |
 | [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) | Permission errors, other operating systems, duplicate packets, FAQ |
 
+## Live demo
+
+**[ghostedmj.github.io/Packet-Sniffer](https://ghostedmj.github.io/Packet-Sniffer/)**
+
+![Live demo: packet list and inspector](docs/img/live-demo.jpg)
+
+Click to generate traffic (load a web page, a DNS lookup, a ping, an HTTPS request, UDP to a closed port) or replay the real capture from `demo/demo.pcap`. Filter it the same way as the command-line flags, and the equivalent `sniffer.py` command updates as you go. Click a packet to see each header field; hover a field to highlight its bytes in the hex dump.
+
+Browsers can't open raw sockets, so the demo builds each packet byte for byte (with valid IPv4, TCP, UDP and ICMP checksums) and decodes it with a JavaScript port of `sniffer.py`'s parsers. A test decodes every demo packet with both and confirms they print identical lines.
+
 ## The website and AI assistant
 
 ![Website hero](docs/img/website-hero.jpg)
 
-The site in [`website/`](website/) has the video, a step-by-step explanation, the real capture, the full source with a copy button, and an **"Any questions?"** chat.
+The site in [`website/`](website/) has the live demo, the video, a step-by-step explanation, the real capture, the full source with a copy button, and an **"Any questions?"** chat.
 
 ![The AI assistant answering questions](docs/img/website-chat.jpg)
 

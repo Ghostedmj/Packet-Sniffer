@@ -20,6 +20,7 @@ This is the full build process for the project, in the order it happened: the pa
 14. [Write the documentation](#14-write-the-documentation)
 15. [Publish to GitHub](#15-publish-to-github)
 16. [Fix the GitHub Pages deploy](#16-fix-the-github-pages-deploy)
+17. [Turn it into a live demo](#17-turn-it-into-a-live-demo)
 
 ---
 
@@ -285,6 +286,33 @@ HttpError: Not Found — get-a-apiname-pages-site
 
 The site would then be at `https://ghostedmj.github.io/Packet-Sniffer/`.
 
+## 17. Turn it into a live demo
+
+Files: [`model/live_section.html`](../model/live_section.html), [`model/live.js`](../model/live.js)
+
+A packet sniffer can't run inside a web page, because browsers don't allow raw sockets. So for the live demo I rebuilt the sniffer's pipeline in the browser: generate real packet bytes, then decode them exactly the way `sniffer.py` does.
+
+**17.1 Build packets byte by byte.** Small JavaScript functions assemble each layer: an Ethernet header, an IPv4 header with a correct header checksum, and a TCP or UDP header with its pseudo-header checksum (or ICMP with its own). On top of those I built six traffic buttons:
+
+| Button | What it generates |
+|---|---|
+| Replay the real capture | the 14 frames from `demo/demo.pcap`, at their original timing |
+| Load a web page | a full TCP conversation: handshake, HTTP GET, response, FIN close |
+| DNS lookup | a real DNS query and answer for `example.test` over UDP port 53 |
+| Ping | three ICMP echo requests and replies |
+| HTTPS request | a TCP conversation whose payload is a TLS handshake and encrypted data |
+| UDP to a closed port | a UDP datagram and the ICMP "port unreachable" reply |
+
+**17.2 Port the decoder.** I translated `parse_ethernet`, `parse_ipv4`, `parse_tcp`, `parse_udp` and `parse_icmp` to JavaScript, producing the same one-line output format, and also recording which bytes each field came from.
+
+**17.3 Add the interface.** A streaming packet list, filters that match `--proto`/`--port`/`--host`/`-p` (with the equivalent command shown live), and an inspector with every header field and a colour-coded hex dump where hovering a field highlights its bytes.
+
+**17.4 Prove it matches the real tool.** I generated every packet from every button in headless Chrome, decoded each one with both the JavaScript port and `sniffer.summarize()` from the actual Python file, and compared the output. All 46 packets printed identical lines, and every IPv4, TCP, UDP and ICMP checksum verified.
+
+**17.5 Test the layout** on desktop and phone widths. That caught the top navigation links overlapping on phones; I made the nav scroll sideways instead.
+
+**17.6 Put it online.** I made the repository public, set **Settings → Pages → Source** to **GitHub Actions**, and switched the workflow back to deploying on every push to `main` that changes `website/`. The live demo is at **<https://ghostedmj.github.io/Packet-Sniffer/>**.
+
 ---
 
 ## Reproduce the whole project
@@ -300,7 +328,7 @@ python3 video/make_video.py                          # 2. render the video
 cp demo/pysniff-demo.mp4 website/demo.mp4
 
 python3 model/train.py                               # 3. train the assistant
-python3 model/build_site.py                          # 4. build the page
+python3 model/build_site.py                          # 4. build the page (with the live demo)
 
 cd website && python3 -m http.server 8000            # 5. open http://localhost:8000
 ```

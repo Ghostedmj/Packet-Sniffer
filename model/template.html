@@ -28,11 +28,13 @@ button{font:inherit;cursor:pointer}
 nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 nav .wrap{display:flex;align-items:center;gap:20px;height:60px}
 nav b{font-family:var(--h);font-size:20px;margin-right:auto}
-nav .scroll{display:flex;gap:18px;white-space:nowrap}
+nav b{flex:none}
+nav .scroll{display:flex;gap:18px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+nav .scroll a{flex:none}
 nav a{text-decoration:none;color:var(--mute);font-size:15px;padding:10px 0}
 nav a:hover{color:var(--ink)}
 </style>
-<nav><div class="wrap"><b>pysniff</b><div class="scroll"><a href="#how">How it works</a><a href="#capture">Capture</a><a href="#code">Code</a><a href="#ask">Ask</a></div></div></nav>
+<nav><div class="wrap"><b>pysniff</b><div class="scroll"><a href="#live">Live demo</a><a href="#how">How it works</a><a href="#capture">Capture</a><a href="#code">Code</a><a href="#ask">Ask</a></div></div></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);min-height:calc(100vh - 60px)}
@@ -54,13 +56,15 @@ nav a:hover{color:var(--ink)}
     <h1>A packet sniffer in 150 lines of Python</h1>
     <p>pysniff opens a raw socket, catches every Ethernet frame on an interface, and decodes it layer by layer — no libraries, just <code>socket</code> and <code>struct</code>.</p>
     <div class="stats"><div><strong>0</strong>dependencies</div><div><strong>14</strong>packets in the demo</div><div><strong>.pcap</strong>Wireshark-ready</div></div>
-    <div class="cta"><a class="dark" href="#ask">Ask a question</a><a href="#code">Get the code</a></div>
+    <div class="cta"><a class="dark" href="#live">Try it live</a><a href="#ask">Ask a question</a><a href="#code">Get the code</a></div>
   </div>
   <div class="right">
     <video src="demo.mp4" controls playsinline preload="metadata" poster="poster.jpg" aria-label="Demo video: building and running the packet sniffer"></video>
     <div class="cap">Demo · 1 min · how it's built, then a live capture of UDP, ICMP and a full TCP/HTTP conversation</div>
   </div>
 </header>
+
+{{LIVE}}
 
 <style>
 .sec{padding:clamp(56px,8vw,96px) 0;border-bottom:1px solid var(--line)}
@@ -177,6 +181,9 @@ footer{padding:36px 0;color:var(--mute);font-size:14px}
 </style>
 <footer><div class="wrap">pysniff · a teaching project. Capture only traffic on networks and devices you own or are authorized to monitor.</div></footer>
 
+<script>
+{{LIVEJS}}
+</script>
 <script>
 {
 const RUN = {{RUN}};
