@@ -1,4 +1,4 @@
-# How I made it — step by step
+# How I made it step by step
 
 This is the full build process for the project, in the order it happened: the packet sniffer, testing it, the demo video, the AI assistant, the website, and publishing to GitHub. Every command here is one you can run yourself to reproduce it.
 
